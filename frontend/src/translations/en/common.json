@@ -1,0 +1,351 @@
+{
+  "brand": {
+    "name": "Arz Accessories",
+    "tagline": "Style Beyond Technology",
+    "location": "Lebanon",
+    "copyright": "© 2026 Arz Accessories. All Rights Reserved."
+  },
+  "nav": {
+    "home": "Home",
+    "shop": "Shop",
+    "shopByCategory": "Shop by category",
+    "shopByIphone": "Shop by iPhone",
+    "search": "Search",
+    "searchPlaceholder": "Search accessories",
+    "categoriesLoading": "Loading categories…",
+    "categoriesLoadError": "Categories could not be loaded: {{error}}",
+    "modelsLoading": "Loading compatible models…",
+    "noModels": "No iPhone models are currently available.",
+    "modelsLoadError": "iPhone models could not be loaded: {{error}}",
+    "about": "About Us",
+    "contact": "Contact Us",
+    "cart": "Cart",
+    "cartWithCount": "Cart, {{count}} items",
+    "admin": "Admin",
+    "language": "العربية",
+    "menu": "Menu",
+    "closeMenu": "Close menu",
+    "mainNavigation": "Main navigation"
+  },
+  "home": {
+    "eyebrow": "Everyday accessories, thoughtfully chosen",
+    "heroTitle": "Style Beyond Technology.",
+    "heroSubtitle": "Arz Accessories is evolving into a modern lifestyle accessories house — curated everyday essentials, personal expression, and customizable protection crafted from Lebanon.",
+    "ctaAbout": "Explore Our Story",
+    "ctaShop": "Shop the collection",
+    "ctaContact": "Contact & WhatsApp",
+    "heroImageAlt": "Arz Accessories collection",
+    "bannerLoadError": "Promotional content could not be loaded: {{error}}",
+    "bannerSliderLabel": "Homepage banners",
+    "previousBanner": "Previous banner",
+    "nextBanner": "Next banner",
+    "goToBanner": "Go to banner {{number}}",
+    "bannerPosition": "Banner {{current}} of {{total}}",
+    "featuredEyebrow": "A considered selection",
+    "featuredTitle": "Featured",
+    "newArrivalsEyebrow": "Just added",
+    "newArrivalsTitle": "New arrivals",
+    "bestSellersEyebrow": "Loved by customers",
+    "bestSellersTitle": "Best sellers",
+    "brandEyebrow": "A point of view",
+    "brandTitle": "Made for how you move through the day.",
+    "brandBody": "Arz brings together modern accessories and everyday essentials chosen for the details that matter: useful design, personal style, and a little more intention in what you carry.",
+    "trustPriceTitle": "Clear checkout",
+    "trustPriceBody": "Your order total is calculated from current catalog prices.",
+    "trustStockTitle": "Live availability",
+    "trustStockBody": "Product and variant stock is checked before your order is placed.",
+    "trustSupportTitle": "Talk to us",
+    "trustSupportBody": "Reach our team directly through the store’s WhatsApp contact."
+  },
+  "common": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "storeSettingsError": "Store currency could not be verified: {{error}}. Prices may be displayed using the local default."
+  },
+  "shop": {
+    "eyebrow": "Arz Accessories",
+    "title": "Shop all products",
+    "subtitle": "Browse the current catalog and refine your results.",
+    "categoriesTitle": "Shop by category",
+    "viewAll": "View all",
+    "categoryProductCount_one": "{{count}} product",
+    "categoryProductCount_other": "{{count}} products",
+    "noCategories": "No categories are available yet.",
+    "search": "Search products",
+    "searchPlaceholder": "Search the catalog",
+    "clearSearch": "Clear search",
+    "filters": "Filters",
+    "closeFilters": "Close filters",
+    "priceRange": "Price range",
+    "emptyEyebrow": "A new search",
+    "category": "Category",
+    "allCategories": "All categories",
+    "subcategory": "Subcategory",
+    "allSubcategories": "All subcategories",
+    "iphoneModel": "iPhone model",
+    "allModels": "All models",
+    "iphoneGeneration": "Generation {{generation}}",
+    "modelLoadError": "iPhone models could not be loaded: {{error}}",
+    "minPrice": "Minimum price",
+    "maxPrice": "Maximum price",
+    "availability": "Availability",
+    "anyAvailability": "Any availability",
+    "inStock": "In stock",
+    "outOfStock": "Out of stock",
+    "sort": "Sort by",
+    "newest": "Newest",
+    "priceLowHigh": "Price: low to high",
+    "priceHighLow": "Price: high to low",
+    "bestSelling": "Best selling",
+    "applyFilters": "Apply filters",
+    "categoryLoadError": "Categories could not be loaded: {{error}}",
+    "loadError": "Products could not be loaded: {{error}}",
+    "emptyTitle": "No products found",
+    "emptyBody": "There are no products matching these filters right now.",
+    "clearFilters": "Clear filters",
+    "results_one": "{{count}} product",
+    "results_other": "{{count}} products",
+    "pagination": "Product pages",
+    "previous": "Previous",
+    "pageOf": "Page {{page}} of {{total}}",
+    "next": "Next"
+  },
+  "products": {
+    "noImage": "No image available",
+    "outOfStock": "Out of stock",
+    "lowQuantity": "Low quantity",
+    "detailTitle": "Product details",
+    "askAboutProduct": "Ask About This Product",
+    "selectVariant": "Choose an option before adding this product to your cart.",
+    "selectModel": "Choose a compatible model before adding this product to your cart.",
+    "unavailable": "This option is currently unavailable.",
+    "notFound": "Product unavailable",
+    "notFoundBody": "This product may have been removed or is no longer available.",
+    "loadError": "We could not load this product.",
+    "viewImage": "View product image",
+    "imageNumber": "Product image {{number}}",
+    "breadcrumb": "Product breadcrumb",
+    "variant": "Options",
+    "colors": "Color",
+    "colorsFor": "Colors for {{name}}",
+    "chooseColorPrompt": "Please select a color first to see availability and add to cart.",
+    "selectColorFirst": "Please select a color first.",
+    "moreColors": "{{count}} more colors",
+    "sale": "Sale",
+    "new": "New",
+    "chooseOptions": "Choose options",
+    "quickAdd": "Quick add",
+    "quickAddFor": "Add {{name}} to cart",
+    "added": "Added",
+    "addedToCart": "{{name}} was added to your cart.",
+    "relatedEyebrow": "You may also like",
+    "relatedTitle": "Related products",
+    "relatedLoadError": "Related products could not be loaded: {{error}}",
+    "noRelated": "There are no related products available right now.",
+    "compatibleModel": "Compatible iPhone model",
+    "pickupInformation": "Pickup available at Tripoli - Deir Ammar",
+    "pickupReadiness": "Usually ready in 1 hour",
+    "addToCart": "Add to cart",
+    "inStock": "In stock",
+    "onlyLeft": "Only {{count}} left",
+    "decreaseQuantity": "Decrease quantity",
+    "increaseQuantity": "Increase quantity",
+    "priceStockNote": "Final price and availability are confirmed by the store when you place your order."
+  },
+  "cart": {
+    "title": "Your cart",
+    "subtitle": "Availability and prices are refreshed from the catalog before checkout.",
+    "emptyTitle": "Your cart is empty",
+    "emptyBody": "Browse the catalog to find something you love.",
+    "refreshAvailability": "Refresh prices and availability",
+    "summary": "Order summary",
+    "estimatedSubtotal": "Estimated subtotal",
+    "summaryTitle": "Your selection",
+    "productsColumn": "Products",
+    "totalColumn": "Total",
+    "serverValidation": "The server recalculates prices and confirms stock when you place your order. Shipping and any applicable discounts are also calculated there.",
+    "checkout": "Continue to checkout",
+    "each": "each",
+    "checking": "Checking current price and stock…",
+    "stockRemaining": "{{count}} in stock",
+    "quantity": "Quantity",
+    "quantityFor": "Quantity for {{name}}",
+    "decreaseQuantityFor": "Decrease quantity of {{name}}",
+    "increaseQuantityFor": "Increase quantity of {{name}}",
+    "remove": "Remove",
+    "unavailable": "This product or selected option is no longer available. Remove it or choose another option.",
+    "insufficientStock": "Only {{count}} available. Update the quantity to continue.",
+    "validationError": "Current product availability could not be verified. Try again."
+  },
+  "checkout": {
+    "title": "Guest checkout",
+    "subtitle": "No account is needed. The server verifies current prices and stock when the order is placed.",
+    "emptyTitle": "Nothing to check out",
+    "emptyBody": "Your cart is empty.",
+    "resolveCartFirst": "Refresh the cart and resolve unavailable items before placing your order.",
+    "invalidOrderResponse": "The order response did not include an order number. Contact support before retrying.",
+    "deliveryDetails": "Delivery details",
+    "stepLabel": "Delivery",
+    "name": "Full name",
+    "phone": "Phone number",
+    "email": "Email (optional)",
+    "city": "City",
+    "area": "Area (optional)",
+    "address": "Street address",
+    "note": "Order note (optional)",
+    "cashOnDelivery": "Cash on delivery",
+    "paymentNote": "Pay when your order is delivered.",
+    "shippingCalculatedNote": "Delivery charges, if applicable, are confirmed by the store with your order.",
+    "shippingFee": "Delivery fee",
+    "calculatingShipping": "Calculating…",
+    "enterCityForShipping": "Enter your city",
+    "estimatedTotal": "Estimated total",
+    "placingOrder": "Placing order…",
+    "placeOrder": "Place order",
+    "editCart": "Edit cart"
+  },
+  "confirmation": {
+    "eyebrow": "Order received",
+    "title": "Thank you for your order",
+    "subtitle": "Your order was created successfully. Keep the order number for reference.",
+    "orderNumber": "Order number",
+    "serverTotal": "Confirmed total",
+    "shipping": "Delivery",
+    "paymentMethod": "Payment method",
+    "reloadNote": "Order details are shown only after checkout and are not stored in this browser. Your order number is available above.",
+    "continueShopping": "Continue shopping"
+  },
+  "about": {
+    "metaTitle": "About Us | Arz Accessories",
+    "metaDescription": "Discover the story behind Arz Accessories — founded in 2026 in Lebanon by Maher Eid with a passion for quality, personalization, and resilience.",
+    "eyebrow": "Our Heritage",
+    "title": "Welcome to Arz Accessories",
+    "intro1": "At Arz Accessories Store, we curate modern lifestyle accessories alongside high-quality, customizable iPhone covers that allow you to express your unique style. Our mission is to combine everyday utility and protection with thoughtful personalization, ensuring that the essentials you carry look great and last.",
+    "intro2": "This platform is designed to offer you a seamless shopping experience, where you can effortlessly browse across our growing accessory collections, select your preferred design, and personalize compatible items to your liking.",
+    "intro3": "Whether you’re looking for a sleek, minimalist look or a vibrant, eye-catching design, we have something for everyone.",
+    "intro4": "This website was built with full love from scratch by Maher Eid as a personal project to grow in web development and e-commerce through Lebanon’s difficult economic circumstances.",
+    "storyTitle": "Our Story",
+    "storyParagraphs": [
+      "Founded in 2026, Arz Accessories began as a small startup with a passion for technology and design.",
+      "We started this journey in Lebanon, where building a business is never easy.",
+      "Every step came with challenges, unstable conditions, limited resources, and long days that tested our patience and strength.",
+      "But we believed in honest work, persistence, and creating something people can trust.",
+      "While others gave up, we kept going, learning from every failure and growing with every small success.",
+      "This store is not just about products; it represents effort, resilience, and the determination to move forward despite the circumstances.",
+      "From Lebanon to every customer we serve, this is our promise: real work, real value, and respect for every order."
+    ],
+    "whyTitle": "Why Choose Us?",
+    "pillars": [
+      {
+        "title": "Customization",
+        "description": "Wide range of design options to reflect your personality."
+      },
+      {
+        "title": "Quality Materials",
+        "description": "Durable protection against drops and scratches, alongside carefully vetted lifestyle essentials."
+      },
+      {
+        "title": "Customer Satisfaction",
+        "description": "Exceptional shopping experience guaranteed."
+      }
+    ]
+  },
+  "privacy": {
+    "metaTitle": "Privacy Policy | Arz Accessories",
+    "title": "Privacy Policy",
+    "lastUpdated": "Last Updated: December 26, 2026",
+    "sections": [
+      {
+        "heading": "1. Information We Collect",
+        "body": "When you place an order with Arz Accessories, we may collect personal information including your name, phone number, and delivery address, as well as order information including products purchased, payment method, and delivery preferences."
+      },
+      {
+        "heading": "2. How We Use Your Information",
+        "body": "Your data is used strictly to process and fulfill orders, communicate with you regarding order status, provide customer support, and improve our products and services."
+      },
+      {
+        "heading": "3. Sharing Your Information",
+        "body": "We do not sell, trade, or rent personal information. Necessary details may be shared only with delivery partners and payment processors where applicable to complete your order."
+      },
+      {
+        "heading": "4. Data Security",
+        "body": "We implement appropriate technical and operational security measures to protect your personal information against unauthorized access."
+      },
+      {
+        "heading": "5. Updates",
+        "body": "We may update this Privacy Policy occasionally. Any updates will be published on this page with an updated Last Updated date."
+      }
+    ]
+  },
+  "refund": {
+    "metaTitle": "Refund Policy | Arz Accessories",
+    "title": "Refund Policy",
+    "sections": [
+      {
+        "heading": "1. Eligibility for Refunds",
+        "body": "To be eligible for a return or refund, the product must be unused, remain in its original packaging, and the request must be made within four (4) days of receiving the product."
+      },
+      {
+        "heading": "2. Non-Refundable Items",
+        "body": "Customized or personalized products and items damaged due to customer misuse or mishandling are non-refundable. Legitimate claims for manufacturing defects or items damaged in transit are reviewed fairly."
+      },
+      {
+        "heading": "3. Refund Process",
+        "body": "Please contact customer support with your order details before sending an item back. Once a returned item is received and inspected, we will notify you of approval or rejection. Approved refunds are processed through an agreed, appropriate settlement method."
+      },
+      {
+        "heading": "4. Shipping Costs",
+        "body": "Original shipping costs are non-refundable unless otherwise required by applicable law or agreed directly by Arz Accessories. Return shipping arrangements will be confirmed with you by our support team prior to return pickup."
+      }
+    ]
+  },
+  "terms": {
+    "metaTitle": "Terms & Conditions | Arz Accessories",
+    "title": "Terms & Conditions",
+    "body": "By accessing or ordering from Arz Accessories, you agree to provide accurate delivery information, respect product customization terms, and review our Refund and Privacy Policies. Prices, product availability, and delivery terms are confirmed at checkout."
+  },
+  "contact": {
+    "metaTitle": "Contact Us | Arz Accessories",
+    "title": "Contact Us",
+    "subtitle": "Questions about an order, custom design, or upcoming collection? Reach us directly via WhatsApp, email, or our official social channels.",
+    "emailLabel": "Email",
+    "whatsappLabel": "WhatsApp",
+    "whatsappCta": "Chat on WhatsApp",
+    "socialTitle": "Follow Arz Accessories",
+    "formNote": "For questions about an order or product, contact us through our official channels."
+  },
+  "admin": {
+    "eyebrow": "Protected Workspace",
+    "title": "Admin Dashboard — Coming in Phase 4",
+    "body": "A protected admin interface is planned for Phase 4. Admin authentication, permissions, product, inventory, and order APIs are available in the backend.",
+    "backHome": "Return to Storefront"
+  },
+  "footer": {
+    "description": "Style Beyond Technology — lifestyle accessories, curated everyday essentials, and customizable phone covers crafted with resilience in Lebanon.",
+    "shopHeading": "Explore",
+    "customerCare": "Customer care",
+    "deliveryReturns": "Delivery & returns",
+    "connect": "Stay connected",
+    "connectDescription": "Follow Arz Accessories and get in touch with us directly.",
+    "categoriesLoadError": "Categories could not be loaded.",
+    "privacy": "Privacy Policy",
+    "refund": "Refund Policy",
+    "terms": "Terms & Conditions"
+  },
+  "support": {
+    "widgetLabel": "Customer support shortcuts",
+    "searchShortcut": "Search store",
+    "closeMessage": "Close support message",
+    "phrase1": "Need any help?",
+    "phrase2": "Don't hesitate to contact us.",
+    "phrase3": "We're glad to help."
+  },
+  "errors": {
+    "notFoundTitle": "Page Not Found",
+    "notFoundBody": "The page you are looking for does not exist or has been moved.",
+    "backHome": "Back to Home",
+    "unexpectedTitle": "Something went wrong",
+    "unexpectedBody": "An unexpected display error occurred. Please reload or return home.",
+    "reload": "Reload Page"
+  }
+}

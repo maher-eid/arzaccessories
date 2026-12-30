@@ -1,0 +1,51 @@
+# Dependencies
+node_modules/
+*/node_modules/
+
+# Environment variables (never commit secrets)
+.env
+.env.local
+.env.*.local
+backend/.env
+backend/.env.*
+!backend/.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+!.env.example
+
+# Build outputs
+dist/
+build/
+frontend/dist/
+frontend/build/
+*.tsbuildinfo
+
+# Logs & runtime
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Uploaded runtime files (preserve folder & placeholder only)
+backend/src/uploads/*
+!backend/src/uploads/.gitkeep
+
+# Testing & coverage
+coverage/
+playwright-report/
+test-results/
+
+# OS & IDE artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+backend/u536544745_arzaccessories.sql

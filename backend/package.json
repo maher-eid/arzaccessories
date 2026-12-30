@@ -1,0 +1,41 @@
+{
+  "name": "arz-accessories-backend",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Arz Accessories 2.0 REST API server (Node.js + Express + MySQL2)",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "check": "node --check src/server.js && node --check src/app.js",
+    "migrate": "node src/scripts/migrate.js up",
+    "migrate:status": "node src/scripts/migrate.js status",
+    "seed": "node src/scripts/seed.js",
+    "email:check": "node src/scripts/checkEmail.js",
+    "admin:create": "node src/scripts/createAdmin.js",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
+    "mysql2": "^3.14.0",
+    "nodemailer": "^11.4.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "arz-accessories-platform",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Arz Accessories 2.0 Full-Stack E-Commerce Platform",
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build:frontend": "npm --prefix frontend run build",
+    "check:backend": "npm --prefix backend run check",
+    "start": "node backend/src/server.js"
+  }
+}

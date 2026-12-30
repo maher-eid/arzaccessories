@@ -1,0 +1,156 @@
+import path from 'node:path';
+
+const PRODUCTION_SECRET_KEYS = [
+  'JWT_ACCESS_SECRET',
+  'JWT_REFRESH_SECRET',
+  'COOKIE_SECRET',
+  'CSRF_SECRET',
+];
+
+const REQUIRED_PRODUCTION_KEYS = [
+  'PORT',
+  'HOST',
+  'COOKIE_SECURE',
+  'DB_HOST',
+  'DB_PORT',
+  'DB_NAME',
+  'DB_USER',
+  'DB_PASSWORD',
+  'CORS_ORIGINS',
+  'UPLOAD_DIR',
+  ...PRODUCTION_SECRET_KEYS,
+];
+
+function hasValue(source, key) {
+  return typeof source[key] === 'string' && source[key].trim().length > 0;
+}
+
+function isStrongSecret(value) {
+  const normalized = value.toLowerCase();
+  const hasPlaceholder = [
+    'dev-only-change-me',
+    'change-me',
+    'changeme',
+    'placeholder',
+    'example',
+    'your-',
+    'password',
+  ].some((marker) => normalized.includes(marker));
+
+  return Buffer.byteLength(value, 'utf8') >= 32 && new Set(value).size >= 16 && !hasPlaceholder;
+}
+
+function isLocalDatabaseHost(host) {
+  const normalized = host.toLowerCase().replace(/^\[|\]$/g, '');
+  return (
+    normalized === 'localhost' ||
+    normalized.endsWith('.localhost') ||
+    normalized.endsWith('.local') ||
+    normalized.endsWith('.test') ||
+    normalized.endsWith('.example') ||
+    normalized.endsWith('.invalid') ||
+    normalized === '::1' ||
+    normalized === '0.0.0.0' ||
+    normalized === '127.0.0.1' ||
+    normalized.startsWith('127.')
+  );
+}
+
+function getProductionCorsOrigins(value) {
+  if (typeof value !== 'string' || value.trim() === '') {
+    return null;
+  }
+
+  const origins = value.split(',').map((origin) => origin.trim());
+  if (origins.some((origin) => !origin || origin === '*')) {
+    return null;
+  }
+
+  const parsedOrigins = [];
+  for (const origin of origins) {
+    try {
+      const parsed = new URL(origin);
+      if (
+        parsed.protocol !== 'https:' ||
+        parsed.origin !== origin ||
+        isLocalDatabaseHost(parsed.hostname)
+      ) {
+        return null;
+      }
+      parsedOrigins.push(parsed.origin);
+    } catch {
+      return null;
+    }
+  }
+
+  return new Set(parsedOrigins).size === parsedOrigins.length ? parsedOrigins : null;
+}
+
+export function getProductionEnvironmentErrors(source, hostSource = source) {
+  if (source.NODE_ENV !== 'production') {
+    return [];
+  }
+
+  const errors = [];
+  for (const key of REQUIRED_PRODUCTION_KEYS) {
+    if (!hasValue(hostSource, key)) {
+      errors.push(key);
+    }
+  }
+
+  if (source.HOST !== '0.0.0.0') {
+    errors.push('HOST');
+  }
+  if (source.COOKIE_SECURE !== 'true') {
+    errors.push('COOKIE_SECURE');
+  }
+
+  for (const key of PRODUCTION_SECRET_KEYS) {
+    if (hasValue(source, key) && !isStrongSecret(source[key])) {
+      errors.push(key);
+    }
+  }
+
+  const suppliedSecrets = PRODUCTION_SECRET_KEYS
+    .map((key) => source[key])
+    .filter((secret) => typeof secret === 'string' && secret.length > 0);
+  if (new Set(suppliedSecrets).size !== suppliedSecrets.length) {
+    errors.push('PRODUCTION_SECRETS_MUST_BE_DISTINCT');
+  }
+
+  if (hasValue(source, 'DB_HOST') && isLocalDatabaseHost(source.DB_HOST.trim())) {
+    errors.push('DB_HOST');
+  }
+  if (hasValue(source, 'DB_USER') && source.DB_USER.trim().toLowerCase() === 'root') {
+    errors.push('DB_USER');
+  }
+  if (hasValue(source, 'DB_PASSWORD') && source.DB_PASSWORD.trim().length === 0) {
+    errors.push('DB_PASSWORD');
+  }
+  if (
+    hasValue(source, 'DB_PASSWORD') &&
+    (Buffer.byteLength(source.DB_PASSWORD.trim(), 'utf8') < 16 ||
+      ['password', 'change-me', 'changeme', 'your-password', 'example'].includes(
+        source.DB_PASSWORD.trim().toLowerCase()
+      ))
+  ) {
+    errors.push('DB_PASSWORD');
+  }
+  if (hasValue(source, 'DB_NAME') && /(?:^|_)test$/i.test(source.DB_NAME.trim())) {
+    errors.push('DB_NAME');
+  }
+
+  if (hasValue(source, 'CORS_ORIGINS') && !getProductionCorsOrigins(source.CORS_ORIGINS)) {
+    errors.push('CORS_ORIGINS');
+  }
+
+  if (
+    hasValue(source, 'UPLOAD_DIR') &&
+    (!path.isAbsolute(source.UPLOAD_DIR.trim()) ||
+      source.UPLOAD_DIR.trim().replace(/\\/g, '/') === 'src/uploads')
+  ) {
+    errors.push('UPLOAD_DIR');
+  }
+
+  return [...new Set(errors)];
+}
