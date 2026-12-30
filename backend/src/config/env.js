@@ -2,7 +2,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import { z } from 'zod/v3';
-import { getProductionEnvironmentErrors, getR2ConfigurationErrors } from './envValidation.js';
+import {
+  getProductionEnvironmentErrors,
+  getR2ConfigurationErrors,
+  portSchema,
+} from './envValidation.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -13,11 +17,9 @@ if (hostEnvironment.NODE_ENV !== 'production') {
   dotenv.config({ path: path.join(backendRoot, '.env') });
 }
 
-const portSchema = z.coerce.number().int().min(1).max(65535);
-
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']),
-  PORT: process.env.NODE_ENV === 'production' ? portSchema : portSchema.default(5000),
+  PORT: process.env.NODE_ENV === 'production' ? portSchema : portSchema.default('5000'),
   HOST: z.string().trim().min(1).default('0.0.0.0'),
 
   FRONTEND_URL: z.string().url().default('http://localhost:5173'),

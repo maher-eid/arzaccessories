@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   getProductionEnvironmentErrors,
   getR2ConfigurationErrors,
+  portSchema,
 } from '../src/config/envValidation.js';
 
 function validProductionEnvironment() {
@@ -26,6 +27,21 @@ function validProductionEnvironment() {
 }
 
 describe('production environment validation', () => {
+  it('requires a valid decimal PORT and preserves the local development default', () => {
+    expect(portSchema.safeParse(undefined).error.issues[0].message).toContain('PORT is required');
+    expect(portSchema.safeParse('').error.issues[0].message).toBe('PORT must not be empty');
+    expect(portSchema.parse('43127')).toBe(43127);
+    expect(portSchema.default('5000').parse(undefined)).toBe(5000);
+
+    for (const value of ['abc', '0', '-1', '65536', '3.5']) {
+      const result = portSchema.safeParse(value);
+      expect(result.success).toBe(false);
+      if (!result.success) {
+        expect(result.error.issues[0].message).toMatch(/^PORT/);
+      }
+    }
+  });
+
   it('accepts explicit secure production configuration', () => {
     expect(getProductionEnvironmentErrors(validProductionEnvironment())).toEqual([]);
   });
