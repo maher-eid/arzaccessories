@@ -2,7 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import { z } from 'zod/v3';
-import { getProductionEnvironmentErrors } from './envValidation.js';
+import { getProductionEnvironmentErrors, getR2ConfigurationErrors } from './envValidation.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -58,6 +58,13 @@ const envSchema = z.object({
   MAX_UPLOAD_SIZE_MB: z.coerce.number().min(1).max(25).default(5),
   UPLOAD_DIR: z.string().trim().min(1).default('src/uploads'),
 
+  R2_ACCOUNT_ID: z.string().trim().default(''),
+  R2_ACCESS_KEY_ID: z.string().trim().default(''),
+  R2_SECRET_ACCESS_KEY: z.string().trim().default(''),
+  R2_BUCKET_NAME: z.string().trim().default(''),
+  R2_ENDPOINT: z.string().trim().default(''),
+  R2_PUBLIC_URL: z.string().trim().default(''),
+
   SMTP_HOST: z.string().trim().default(''),
   SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
   SMTP_SECURE: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
@@ -83,6 +90,12 @@ if (productionErrors.length > 0) {
   process.exit(1);
 }
 
+const r2ConfigurationErrors = getR2ConfigurationErrors(process.env);
+if (r2ConfigurationErrors.length > 0) {
+  console.error(`Invalid R2 configuration (${r2ConfigurationErrors.join(', ')}).`);
+  process.exit(1);
+}
+
 const data = parsed.data;
 const corsOrigins = data.CORS_ORIGINS.split(',')
   .map((origin) => origin.trim())
@@ -95,5 +108,13 @@ export const env = Object.freeze({
   isTest: data.NODE_ENV === 'test',
   backendRoot,
   uploadPath: path.resolve(backendRoot, data.UPLOAD_DIR),
+  r2: Object.freeze({
+    accountId: data.R2_ACCOUNT_ID,
+    accessKeyId: data.R2_ACCESS_KEY_ID,
+    secretAccessKey: data.R2_SECRET_ACCESS_KEY,
+    bucketName: data.R2_BUCKET_NAME,
+    endpoint: data.R2_ENDPOINT,
+    publicUrl: data.R2_PUBLIC_URL,
+  }),
   corsOrigins,
 });

@@ -21,6 +21,15 @@ const REQUIRED_PRODUCTION_KEYS = [
   ...PRODUCTION_SECRET_KEYS,
 ];
 
+const R2_CONFIGURATION_KEYS = [
+  'R2_ACCOUNT_ID',
+  'R2_ACCESS_KEY_ID',
+  'R2_SECRET_ACCESS_KEY',
+  'R2_BUCKET_NAME',
+  'R2_ENDPOINT',
+  'R2_PUBLIC_URL',
+];
+
 function hasValue(source, key) {
   return typeof source[key] === 'string' && source[key].trim().length > 0;
 }
@@ -84,6 +93,45 @@ function getProductionCorsOrigins(value) {
   }
 
   return new Set(parsedOrigins).size === parsedOrigins.length ? parsedOrigins : null;
+}
+
+export function getR2ConfigurationErrors(source) {
+  const configuredKeys = R2_CONFIGURATION_KEYS.filter((key) => hasValue(source, key));
+  if (configuredKeys.length === 0) {
+    return [];
+  }
+  if (configuredKeys.length !== R2_CONFIGURATION_KEYS.length) {
+    return ['R2_CONFIGURATION_INCOMPLETE'];
+  }
+
+  const errors = [];
+  const urls = {};
+  for (const key of ['R2_ENDPOINT', 'R2_PUBLIC_URL']) {
+    try {
+      const url = new URL(source[key]);
+      if (
+        url.protocol !== 'https:' ||
+        url.username ||
+        url.password ||
+        url.search ||
+        url.hash
+      ) {
+        errors.push(key);
+      } else {
+        urls[key] = url;
+      }
+    } catch {
+      errors.push(key);
+    }
+  }
+  const accountEndpoint = `${source.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`.toLowerCase();
+  if (
+    urls.R2_ENDPOINT?.hostname.toLowerCase().endsWith('.r2.cloudflarestorage.com') &&
+    urls.R2_ENDPOINT.hostname.toLowerCase() !== accountEndpoint
+  ) {
+    errors.push('R2_ENDPOINT');
+  }
+  return errors;
 }
 
 export function getProductionEnvironmentErrors(source, hostSource = source) {

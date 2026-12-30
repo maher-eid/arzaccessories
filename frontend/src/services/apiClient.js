@@ -1,6 +1,6 @@
 import i18n from '../translations/i18n';
+import { API_BASE_URL } from '../utils/apiBase';
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '');
 const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
 let csrfToken = null;

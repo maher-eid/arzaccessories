@@ -124,11 +124,15 @@ npm start
 
 The frontend API base defaults to `/api`, and Express serves the built frontend routes as an SPA while keeping API and upload paths separate. Unsafe `/api/admin` requests require a signed CSRF cookie bound to the current admin auth cookie, a matching `X-CSRF-Token` header, and an allowed request origin.
 
+Vite embeds frontend environment values when `npm run build:frontend` runs; `.env.example` is a template and is not loaded automatically. Production builds always use the same-origin `/api` path, regardless of a stale `VITE_API_BASE_URL` build setting. During local development, `/api` and `/uploads` use the Vite proxy, targeting `http://localhost:5000` by default; `VITE_API_PROXY_TARGET` only changes that development proxy. `VITE_SITE_URL` is currently present in the frontend env example but is not consumed by the application.
+
 In the hosting environment, set `NODE_ENV=production`, `COOKIE_SECURE=true`, and `CORS_ORIGINS` to the exact HTTPS storefront origin (include both apex and `www` only if both are served). Use the host-provided `PORT`, and provide production database credentials and unique production secrets. Do not store production credentials in the repository or a frontend environment file.
 
 The backend refuses production startup unless the hosting process environment explicitly provides `PORT`, `HOST=0.0.0.0`, `COOKIE_SECURE=true`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `CORS_ORIGINS`, `UPLOAD_DIR`, and four distinct secrets (`JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `COOKIE_SECRET`, and `CSRF_SECRET`). Production settings are not loaded from `backend/.env`; configure them in Hostinger's Node.js application environment. Each secret must be at least 32 bytes and contain at least 16 distinct characters. CORS origins must be exact HTTPS origins. `UPLOAD_DIR` must be an absolute path; Hostinger must separately confirm that the selected path is writable and persistent.
 
 `UPLOAD_DIR` defaults to `src/uploads` and is resolved relative to the backend directory; an absolute value is used as an absolute path. The default is inside the app tree and is not guaranteed to survive redeployments. Set it only to a Hostinger-confirmed writable, persistent location. Changing `UPLOAD_DIR` does not move existing files, so plan any media migration separately and back up existing uploads first.
+
+Optional Cloudflare R2 image storage is enabled by setting all six `R2_*` variables in the backend environment (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_ENDPOINT`, and `R2_PUBLIC_URL`). Leave all six blank to keep local filesystem uploads. New product, category, branding, and banner uploads use R2 and save their public URLs in the existing image-path fields. Existing `/uploads/...` records and files are not migrated; keep their current upload storage available. Never commit R2 credentials.
 
 ### Optional Gmail order notifications
 

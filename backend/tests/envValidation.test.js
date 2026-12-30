@@ -1,6 +1,9 @@
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { getProductionEnvironmentErrors } from '../src/config/envValidation.js';
+import {
+  getProductionEnvironmentErrors,
+  getR2ConfigurationErrors,
+} from '../src/config/envValidation.js';
 
 function validProductionEnvironment() {
   return {
@@ -121,5 +124,35 @@ describe('production environment validation', () => {
       ...validProductionEnvironment(),
       UPLOAD_DIR: 'uploads',
     })).toContain('UPLOAD_DIR');
+  });
+});
+
+describe('R2 environment validation', () => {
+  const completeR2Configuration = {
+    R2_ACCOUNT_ID: 'account-id',
+    R2_ACCESS_KEY_ID: 'access-key',
+    R2_SECRET_ACCESS_KEY: 'secret-key',
+    R2_BUCKET_NAME: 'bucket',
+    R2_ENDPOINT: 'https://account-id.r2.cloudflarestorage.com',
+    R2_PUBLIC_URL: 'https://images.example.com',
+  };
+
+  it('allows local filesystem fallback when no R2 settings are provided', () => {
+    expect(getR2ConfigurationErrors({})).toEqual([]);
+  });
+
+  it('requires all R2 settings together and validates their URLs', () => {
+    expect(getR2ConfigurationErrors({ R2_BUCKET_NAME: 'bucket' })).toEqual([
+      'R2_CONFIGURATION_INCOMPLETE',
+    ]);
+    expect(getR2ConfigurationErrors(completeR2Configuration)).toEqual([]);
+    expect(getR2ConfigurationErrors({
+      ...completeR2Configuration,
+      R2_ENDPOINT: 'http://account-id.r2.cloudflarestorage.com',
+    })).toContain('R2_ENDPOINT');
+    expect(getR2ConfigurationErrors({
+      ...completeR2Configuration,
+      R2_ENDPOINT: 'https://another-account.r2.cloudflarestorage.com',
+    })).toContain('R2_ENDPOINT');
   });
 });

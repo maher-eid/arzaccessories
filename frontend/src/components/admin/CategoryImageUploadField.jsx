@@ -1,18 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ImagePlus, LoaderCircle, Trash2, Upload } from 'lucide-react';
+import { API_ORIGIN } from '../../utils/apiBase';
 
 const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
-const UPLOAD_ORIGIN = (import.meta.env.VITE_API_BASE_URL || '')
-  .replace(/\/api\/?$/, '')
-  .replace(/\/+$/, '');
 
 function resolveImageHref(path) {
   if (!path) return '';
   if (path.startsWith('http') || path.startsWith('blob:') || path.startsWith('data:')) {
     return path;
   }
-  return `${UPLOAD_ORIGIN}${path}`;
+  return `${API_ORIGIN}${path}`;
 }
 
 export function CategoryImageUploadField({

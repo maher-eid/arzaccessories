@@ -1,4 +1,3 @@
-import fs from 'node:fs/promises';
 import { withTransaction } from '../config/database.js';
 import { AppError } from '../utils/AppError.js';
 import { recordAuditLog } from '../utils/audit.js';
@@ -44,7 +43,7 @@ export async function uploadStoreLogo(variant, file, { adminUserId, ipAddress } 
     });
 
   } catch (error) {
-    await fs.unlink(storedFile.targetPath).catch(() => {});
+    await safeUnlinkBrandingImage(storedFile.publicPath).catch(() => {});
     throw error;
   }
 

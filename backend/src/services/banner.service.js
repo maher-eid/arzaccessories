@@ -98,8 +98,9 @@ export async function createBanner(input, file, { adminUserId, ipAddress } = {})
 export async function updateBanner(id, input, file, { adminUserId, ipAddress } = {}) {
   const storedImage = file ? await validateAndSaveBannerImageFile(file) : null;
   let previousImagePath;
+  let updated;
   try {
-    const updated = await withTransaction(async (conn) => {
+    updated = await withTransaction(async (conn) => {
       const [existingRows] = await conn.execute(
         'SELECT * FROM banners WHERE id = ? LIMIT 1 FOR UPDATE',
         [id]
@@ -134,14 +135,15 @@ export async function updateBanner(id, input, file, { adminUserId, ipAddress } =
       const [rows] = await conn.execute('SELECT * FROM banners WHERE id = ? LIMIT 1', [id]);
       return formatAdminBanner(rows[0]);
     });
-    if (storedImage && previousImagePath !== storedImage.publicPath) {
-      await safeUnlinkBannerImage(previousImagePath);
-    }
-    return updated;
   } catch (error) {
     if (storedImage) await safeUnlinkBannerImage(storedImage.publicPath);
     throw error;
   }
+
+  if (storedImage && previousImagePath !== storedImage.publicPath) {
+    await safeUnlinkBannerImage(previousImagePath);
+  }
+  return updated;
 }
 
 export async function reorderBanners(orderedIds, { adminUserId, ipAddress } = {}) {

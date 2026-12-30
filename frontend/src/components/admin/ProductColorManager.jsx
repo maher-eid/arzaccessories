@@ -2,17 +2,14 @@ import { useEffect, useMemo } from 'react';
 import { ArrowDown, ArrowUp, ImagePlus, Plus, Trash2, X } from 'lucide-react';
 import { Button } from './AdminUi';
 import { HEX_COLOR_PATTERN, normalizeHexColor } from '../../utils/productColors';
-
-const UPLOAD_ORIGIN = (import.meta.env.VITE_API_BASE_URL || '')
-  .replace(/\/api\/?$/, '')
-  .replace(/\/+$/, '');
+import { API_ORIGIN } from '../../utils/apiBase';
 
 function resolveImageHref(path) {
   if (!path) return '';
   if (path.startsWith('http') || path.startsWith('blob:') || path.startsWith('data:')) {
     return path;
   }
-  return `${UPLOAD_ORIGIN}${path}`;
+  return `${API_ORIGIN}${path}`;
 }
 
 export function createEmptyColorOption() {

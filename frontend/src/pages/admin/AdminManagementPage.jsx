@@ -22,13 +22,13 @@ import {
   getProductColorSwatches,
   normalizeHexColor,
 } from '../../utils/productColors';
+import { API_ORIGIN } from '../../utils/apiBase';
 
 const money = (value) => new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(Number(value || 0));
 const fieldClass = 'grid gap-4 sm:grid-cols-2';
 
 function imageHref(path) {
-  const uploadOrigin = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/api\/?$/, '').replace(/\/+$/, '');
-  return path?.startsWith('http') ? path : `${uploadOrigin}${path || ''}`;
+  return path?.startsWith('http') ? path : `${API_ORIGIN}${path || ''}`;
 }
 
 function ProductImageRoleSelector({ images, onPrimary, onSecondary, onRemoveSecondary, onDelete, disabled = false }) {
@@ -851,8 +851,7 @@ function CatalogPage({ admin }) {
   const [imageUploading, setImageUploading] = useState(false);
   const [loading, setLoading] = useState(true);
   const action = useAction();
-  const uploadOrigin = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/api\/?$/, '').replace(/\/+$/, '');
-  const categoryThumbUrl = (path) => (!path ? '' : path.startsWith('http') ? path : `${uploadOrigin}${path}`);
+  const categoryThumbUrl = (path) => (!path ? '' : path.startsWith('http') ? path : `${API_ORIGIN}${path}`);
 
   const load = useCallback(async () => {
     setLoading(true);

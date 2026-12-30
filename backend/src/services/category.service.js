@@ -1,4 +1,3 @@
-import fs from 'node:fs/promises';
 import { execute, withTransaction } from '../config/database.js';
 import { AppError } from '../utils/AppError.js';
 import { ensureUniqueSlug } from '../utils/slug.js';
@@ -417,9 +416,10 @@ export async function uploadCategoryImage(
 ) {
   const saved = await validateAndSaveCategoryImageFile(file);
   let previousPath = null;
+  let category;
 
   try {
-    const category = await withTransaction(async (conn) => {
+    category = await withTransaction(async (conn) => {
       const [rows] = await conn.execute(
         'SELECT id, image_path FROM categories WHERE id = ? LIMIT 1 FOR UPDATE',
         [id]
@@ -445,16 +445,15 @@ export async function uploadCategoryImage(
 
       return fetchFormattedCategoryById(conn, id);
     });
-
-    if (previousPath && previousPath !== saved.publicPath) {
-      await safeUnlinkCategoryImage(previousPath);
-    }
-
-    return category;
   } catch (error) {
-    await fs.unlink(saved.targetPath).catch(() => {});
+    await safeUnlinkCategoryImage(saved.publicPath).catch(() => {});
     throw error;
   }
+
+  if (previousPath && previousPath !== saved.publicPath) {
+    await safeUnlinkCategoryImage(previousPath);
+  }
+  return category;
 }
 
 export async function removeCategoryImage(

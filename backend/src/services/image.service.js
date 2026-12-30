@@ -1,15 +1,9 @@
-import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { env } from '../config/env.js';
 import { withTransaction } from '../config/database.js';
 import { AppError } from '../utils/AppError.js';
 import { recordAuditLog } from '../utils/audit.js';
-
-const PRODUCT_UPLOAD_DIR = path.resolve(env.uploadPath, 'products');
-const CATEGORY_UPLOAD_DIR = path.resolve(env.uploadPath, 'categories');
-const BRANDING_UPLOAD_DIR = path.resolve(env.uploadPath, 'branding');
-const BANNER_UPLOAD_DIR = path.resolve(env.uploadPath, 'banners');
+import { imageStorage } from './imageStorage.service.js';
 
 /**
  * Inspects actual binary magic bytes to verify the uploaded file is a genuine image.
@@ -87,20 +81,7 @@ function formatImageRow(row) {
 }
 
 async function safeUnlinkProductImage(imagePath) {
-  if (!imagePath || typeof imagePath !== 'string') return;
-  if (!imagePath.startsWith('/uploads/products/')) return;
-  const filename = path.basename(imagePath);
-  const fullPath = path.resolve(PRODUCT_UPLOAD_DIR, filename);
-  if (!fullPath.startsWith(PRODUCT_UPLOAD_DIR + path.sep)) {
-    return;
-  }
-  try {
-    await fs.unlink(fullPath);
-  } catch (err) {
-    if (err?.code !== 'ENOENT') {
-      throw err;
-    }
-  }
+  await imageStorage.removeImageFile(imagePath, 'products');
 }
 
 export async function uploadProductImages(
@@ -129,18 +110,22 @@ export async function uploadProductImages(
     validatedFiles.push({
       buffer: file.buffer,
       safeFilename,
-      publicPath: `/uploads/products/${safeFilename}`,
+      contentType: detected.mime,
     });
   }
 
-  await fs.mkdir(PRODUCT_UPLOAD_DIR, { recursive: true });
-  const writtenPaths = [];
+  const storedPaths = [];
 
   try {
     for (const file of validatedFiles) {
-      const targetPath = path.resolve(PRODUCT_UPLOAD_DIR, file.safeFilename);
-      await fs.writeFile(targetPath, file.buffer, { flag: 'wx' });
-      writtenPaths.push(targetPath);
+      const stored = await imageStorage.saveImageFile(
+        'products',
+        file.safeFilename,
+        file.buffer,
+        file.contentType
+      );
+      file.publicPath = stored.publicPath;
+      storedPaths.push(stored.publicPath);
     }
 
     return await withTransaction(async (conn) => {
@@ -214,7 +199,9 @@ export async function uploadProductImages(
       return rows.map(formatImageRow);
     });
   } catch (error) {
-    await Promise.all(writtenPaths.map((p) => fs.unlink(p).catch(() => {})));
+    await Promise.all(storedPaths.map((storedPath) =>
+      imageStorage.removeImageFile(storedPath, 'products').catch(() => {})
+    ));
     throw error;
   }
 }
@@ -416,20 +403,7 @@ export async function deleteProductImage(
 }
 
 export async function safeUnlinkCategoryImage(imagePath) {
-  if (!imagePath || typeof imagePath !== 'string') return;
-  if (!imagePath.startsWith('/uploads/categories/')) return;
-  const filename = path.basename(imagePath);
-  const fullPath = path.resolve(CATEGORY_UPLOAD_DIR, filename);
-  if (!fullPath.startsWith(CATEGORY_UPLOAD_DIR + path.sep)) {
-    return;
-  }
-  try {
-    await fs.unlink(fullPath);
-  } catch (err) {
-    if (err?.code !== 'ENOENT') {
-      throw err;
-    }
-  }
+  await imageStorage.removeImageFile(imagePath, 'categories');
 }
 
 export async function validateAndSaveCategoryImageFile(file) {
@@ -451,14 +425,7 @@ export async function validateAndSaveCategoryImageFile(file) {
   }
 
   const safeFilename = `${crypto.randomUUID()}${detected.ext}`;
-  await fs.mkdir(CATEGORY_UPLOAD_DIR, { recursive: true });
-  const targetPath = path.resolve(CATEGORY_UPLOAD_DIR, safeFilename);
-  await fs.writeFile(targetPath, file.buffer, { flag: 'wx' });
-
-  return {
-    targetPath,
-    publicPath: `/uploads/categories/${safeFilename}`,
-  };
+  return imageStorage.saveImageFile('categories', safeFilename, file.buffer, detected.mime);
 }
 
 export async function validateAndSaveBrandingImageFile(file) {
@@ -480,27 +447,11 @@ export async function validateAndSaveBrandingImageFile(file) {
   }
 
   const safeFilename = `${crypto.randomUUID()}${detected.ext}`;
-  await fs.mkdir(BRANDING_UPLOAD_DIR, { recursive: true });
-  const targetPath = path.resolve(BRANDING_UPLOAD_DIR, safeFilename);
-  await fs.writeFile(targetPath, file.buffer, { flag: 'wx' });
-
-  return {
-    targetPath,
-    publicPath: `/uploads/branding/${safeFilename}`,
-  };
+  return imageStorage.saveImageFile('branding', safeFilename, file.buffer, detected.mime);
 }
 
 export async function safeUnlinkBrandingImage(imagePath) {
-  if (!imagePath || typeof imagePath !== 'string') return;
-  if (!imagePath.startsWith('/uploads/branding/')) return;
-  const filename = path.basename(imagePath);
-  const fullPath = path.resolve(BRANDING_UPLOAD_DIR, filename);
-  if (!fullPath.startsWith(BRANDING_UPLOAD_DIR + path.sep)) return;
-  try {
-    await fs.unlink(fullPath);
-  } catch (error) {
-    if (error?.code !== 'ENOENT') throw error;
-  }
+  await imageStorage.removeImageFile(imagePath, 'branding');
 }
 
 export async function validateAndSaveBannerImageFile(file) {
@@ -521,20 +472,9 @@ export async function validateAndSaveBannerImageFile(file) {
   }
 
   const safeFilename = `${crypto.randomUUID()}${detected.ext}`;
-  await fs.mkdir(BANNER_UPLOAD_DIR, { recursive: true });
-  const targetPath = path.resolve(BANNER_UPLOAD_DIR, safeFilename);
-  await fs.writeFile(targetPath, file.buffer, { flag: 'wx' });
-  return { targetPath, publicPath: `/uploads/banners/${safeFilename}` };
+  return imageStorage.saveImageFile('banners', safeFilename, file.buffer, detected.mime);
 }
 
 export async function safeUnlinkBannerImage(imagePath) {
-  if (!imagePath || typeof imagePath !== 'string' || !imagePath.startsWith('/uploads/banners/')) return;
-  const filename = path.basename(imagePath);
-  const fullPath = path.resolve(BANNER_UPLOAD_DIR, filename);
-  if (!fullPath.startsWith(BANNER_UPLOAD_DIR + path.sep)) return;
-  try {
-    await fs.unlink(fullPath);
-  } catch (error) {
-    if (error?.code !== 'ENOENT') throw error;
-  }
+  await imageStorage.removeImageFile(imagePath, 'banners');
 }
