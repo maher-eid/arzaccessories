@@ -13,9 +13,11 @@ if (hostEnvironment.NODE_ENV !== 'production') {
   dotenv.config({ path: path.join(backendRoot, '.env') });
 }
 
+const portSchema = z.coerce.number().int().min(1).max(65535);
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']),
-  PORT: z.coerce.number().int().min(1).max(65535).default(5000),
+  PORT: process.env.NODE_ENV === 'production' ? portSchema : portSchema.default(5000),
   HOST: z.string().trim().min(1).default('0.0.0.0'),
 
   FRONTEND_URL: z.string().url().default('http://localhost:5173'),

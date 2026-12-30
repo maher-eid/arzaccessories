@@ -35,7 +35,7 @@ describe('production environment validation', () => {
     expect(getProductionEnvironmentErrors({ NODE_ENV: 'test' })).toEqual([]);
   });
 
-  it('requires explicit runtime, database, origin, upload and secret settings', () => {
+  it('requires explicit database, origin, upload and secret settings', () => {
     const source = validProductionEnvironment();
     delete source.PORT;
     delete source.DB_PASSWORD;
@@ -44,7 +44,7 @@ describe('production environment validation', () => {
     delete source.CSRF_SECRET;
 
     expect(getProductionEnvironmentErrors(source)).toEqual(
-      expect.arrayContaining(['PORT', 'DB_PASSWORD', 'CORS_ORIGINS', 'UPLOAD_DIR', 'CSRF_SECRET'])
+      expect.arrayContaining(['DB_PASSWORD', 'CORS_ORIGINS', 'UPLOAD_DIR', 'CSRF_SECRET'])
     );
   });
 
@@ -52,7 +52,6 @@ describe('production environment validation', () => {
     expect(
       getProductionEnvironmentErrors(validProductionEnvironment(), { NODE_ENV: 'production' })
     ).toEqual(expect.arrayContaining([
-      'PORT',
       'HOST',
       'COOKIE_SECURE',
       'DB_HOST',
@@ -124,6 +123,21 @@ describe('production environment validation', () => {
       ...validProductionEnvironment(),
       UPLOAD_DIR: 'uploads',
     })).toContain('UPLOAD_DIR');
+  });
+
+  it('does not require a local upload directory when complete R2 storage is configured', () => {
+    const source = validProductionEnvironment();
+    delete source.UPLOAD_DIR;
+    Object.assign(source, {
+      R2_ACCOUNT_ID: 'account-id',
+      R2_ACCESS_KEY_ID: 'access-key',
+      R2_SECRET_ACCESS_KEY: 'secret-key',
+      R2_BUCKET_NAME: 'bucket',
+      R2_ENDPOINT: 'https://account-id.r2.cloudflarestorage.com',
+      R2_PUBLIC_URL: 'https://images.example.com',
+    });
+
+    expect(getProductionEnvironmentErrors(source)).not.toContain('UPLOAD_DIR');
   });
 });
 

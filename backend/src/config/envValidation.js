@@ -8,7 +8,6 @@ const PRODUCTION_SECRET_KEYS = [
 ];
 
 const REQUIRED_PRODUCTION_KEYS = [
-  'PORT',
   'HOST',
   'COOKIE_SECURE',
   'DB_HOST',
@@ -17,7 +16,6 @@ const REQUIRED_PRODUCTION_KEYS = [
   'DB_USER',
   'DB_PASSWORD',
   'CORS_ORIGINS',
-  'UPLOAD_DIR',
   ...PRODUCTION_SECRET_KEYS,
 ];
 
@@ -139,11 +137,15 @@ export function getProductionEnvironmentErrors(source, hostSource = source) {
     return [];
   }
 
+  const r2Enabled = R2_CONFIGURATION_KEYS.every((key) => hasValue(source, key));
   const errors = [];
   for (const key of REQUIRED_PRODUCTION_KEYS) {
     if (!hasValue(hostSource, key)) {
       errors.push(key);
     }
+  }
+  if (!r2Enabled && !hasValue(hostSource, 'UPLOAD_DIR')) {
+    errors.push('UPLOAD_DIR');
   }
 
   if (source.HOST !== '0.0.0.0') {
@@ -193,6 +195,7 @@ export function getProductionEnvironmentErrors(source, hostSource = source) {
   }
 
   if (
+    !r2Enabled &&
     hasValue(source, 'UPLOAD_DIR') &&
     (!path.isAbsolute(source.UPLOAD_DIR.trim()) ||
       source.UPLOAD_DIR.trim().replace(/\\/g, '/') === 'src/uploads')
