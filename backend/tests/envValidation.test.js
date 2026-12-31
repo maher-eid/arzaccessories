@@ -56,6 +56,22 @@ describe('production environment validation', () => {
     expect(getProductionEnvironmentErrors(validProductionEnvironment())).toEqual([]);
   });
 
+  it('accepts Hostinger loopback MySQL configuration', () => {
+    const source = validProductionEnvironment();
+    source.DB_HOST = '127.0.0.1';
+
+    expect(getProductionEnvironmentErrors(source)).not.toContain('DB_HOST');
+  });
+
+  it('continues to reject other local production database hosts', () => {
+    for (const DB_HOST of ['localhost', '::1', '127.0.0.2']) {
+      expect(getProductionEnvironmentErrors({
+        ...validProductionEnvironment(),
+        DB_HOST,
+      })).toContain('DB_HOST');
+    }
+  });
+
   it('does not apply production requirements to development and test modes', () => {
     expect(getProductionEnvironmentErrors({ NODE_ENV: 'development' })).toEqual([]);
     expect(getProductionEnvironmentErrors({ NODE_ENV: 'test' })).toEqual([]);
@@ -98,7 +114,7 @@ describe('production environment validation', () => {
     const source = validProductionEnvironment();
     source.HOST = '127.0.0.1';
     source.COOKIE_SECURE = 'false';
-    source.DB_HOST = '127.0.0.1';
+    source.DB_HOST = 'localhost';
     source.DB_USER = 'root';
     source.DB_NAME = 'store_test';
     source.UPLOAD_DIR = 'src/uploads';
@@ -125,6 +141,7 @@ describe('production environment validation', () => {
       'http://arz-accessories.shop',
       'https://arz-accessories.shop/',
       'https://localhost',
+      'https://127.0.0.1',
       'https://arz-accessories.shop,https://arz-accessories.shop',
       '*',
     ]) {

@@ -187,7 +187,11 @@ export function getProductionEnvironmentErrors(source, hostSource = source) {
     errors.push('PRODUCTION_SECRETS_MUST_BE_DISTINCT');
   }
 
-  if (hasValue(source, 'DB_HOST') && isLocalDatabaseHost(source.DB_HOST.trim())) {
+  if (
+    hasValue(source, 'DB_HOST') &&
+    source.DB_HOST.trim() !== '127.0.0.1' &&
+    isLocalDatabaseHost(source.DB_HOST.trim())
+  ) {
     errors.push('DB_HOST');
   }
   if (hasValue(source, 'DB_USER') && source.DB_USER.trim().toLowerCase() === 'root') {
