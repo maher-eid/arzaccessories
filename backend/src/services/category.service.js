@@ -3,11 +3,11 @@ import { AppError } from '../utils/AppError.js';
 import { ensureUniqueSlug } from '../utils/slug.js';
 import { pickTranslation } from '../utils/language.js';
 import { recordAuditLog } from '../utils/audit.js';
+import { imageStorage } from './imageStorage.service.js';
 import {
   safeUnlinkCategoryImage,
   validateAndSaveCategoryImageFile,
 } from './image.service.js';
-
 function formatCategoryRow(row, translationsByCat, lang = 'en') {
   const transMap = translationsByCat.get(Number(row.id)) || {};
   const localized = pickTranslation(transMap, lang);
@@ -20,7 +20,7 @@ function formatCategoryRow(row, translationsByCat, lang = 'en') {
     description: localized?.description || null,
     metaTitle: localized?.metaTitle || null,
     metaDescription: localized?.metaDescription || null,
-    imagePath: row.image_path || null,
+    imagePath: imageStorage.resolveLegacyImagePath(row.image_path, 'categories'),
     sortOrder: Number(row.sort_order),
     isActive: Boolean(row.is_active),
     productCount: Number(row.product_count || 0),

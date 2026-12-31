@@ -80,4 +80,54 @@ describe('image storage', () => {
       'R2 storage requires all six R2 environment variables'
     );
   });
+
+  it('creates encoded public URLs only for supported legacy image keys', () => {
+    const storage = createImageStorage({ r2, client: { send: vi.fn() } });
+
+    expect(storage.getLegacyImagePublicUrl('products', 'legacy image#1.png')).toBe(
+      'https://images.example.com/products/legacy%20image%231.png'
+    );
+    expect(storage.getLegacyImagePublicUrl('unknown', 'image.png')).toBeNull();
+    expect(storage.getLegacyImagePublicUrl('products', '../image.png')).toBeNull();
+    expect(storage.getLegacyImagePublicUrl('products', 'folder\\image.png')).toBeNull();
+    expect(storage.getLegacyImagePublicUrl('products', 'image.svg')).toBeNull();
+    expect(createImageStorage({ r2: {} }).getLegacyImagePublicUrl('products', 'image.png')).toBeNull();
+  });
+
+  it('resolves legacy paths for every image category and preserves other values', () => {
+    const storage = createImageStorage({ r2, client: { send: vi.fn() } });
+
+    for (const category of categories) {
+      expect(storage.resolveLegacyImagePath(`/uploads/${category}/legacy.png`, category)).toBe(
+        `https://images.example.com/${category}/legacy.png`
+      );
+    }
+
+    expect(
+      storage.resolveLegacyImagePath(
+        'https://cdn.example.com/image.png',
+        'products'
+      )
+    ).toBe('https://cdn.example.com/image.png');
+    expect(storage.resolveLegacyImagePath('/assets/image.png', 'products')).toBe(
+      '/assets/image.png'
+    );
+    expect(storage.resolveLegacyImagePath(null, 'products')).toBeNull();
+    expect(storage.resolveLegacyImagePath(undefined, 'products')).toBeNull();
+    expect(storage.resolveLegacyImagePath('/uploads/products/../image.png', 'products')).toBe(
+      '/uploads/products/../image.png'
+    );
+    expect(
+      createImageStorage({ r2: {} }).resolveLegacyImagePath(
+        '/uploads/products/legacy.png',
+        'products'
+      )
+    ).toBe('/uploads/products/legacy.png');
+  });
+
+  it('does not throw when a legacy filename contains malformed Unicode', () => {
+    const storage = createImageStorage({ r2, client: { send: vi.fn() } });
+
+    expect(storage.getLegacyImagePublicUrl('products', '\ud800.png')).toBeNull();
+  });
 });

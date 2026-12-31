@@ -3,6 +3,7 @@ import { execute, query, withTransaction } from '../config/database.js';
 import { AppError } from '../utils/AppError.js';
 import { recordAuditLog } from '../utils/audit.js';
 import { getSettingsMap } from './settings.service.js';
+import { imageStorage } from './imageStorage.service.js';
 import { calculateShippingFee } from './shipping.service.js';
 import { processOrderNotificationQueue } from './orderNotification.service.js';
 import { logger } from '../utils/logger.js';
@@ -84,7 +85,7 @@ function formatOrderItem(row, { includePrivate = false } = {}) {
     productName: row.product_name,
     variantName: row.variant_name || null,
     sku: row.sku || null,
-    imagePath: row.image_path || null,
+    imagePath: imageStorage.resolveLegacyImagePath(row.image_path, 'products'),
     selectedOptions,
     customizationNotes: row.customization_notes || null,
     customizationImagePath: row.customization_image_path || null,

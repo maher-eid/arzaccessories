@@ -3,7 +3,20 @@ import path from 'node:path';
 import { DeleteObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { env } from '../config/env.js';
 
-const IMAGE_CATEGORIES = new Set(['products', 'categories', 'branding', 'banners']);
+export const IMAGE_STORAGE_CATEGORIES = Object.freeze([
+  'products',
+  'categories',
+  'branding',
+  'banners',
+]);
+export const IMAGE_CONTENT_TYPES = Object.freeze({
+  '.gif': 'image/gif',
+  '.jpeg': 'image/jpeg',
+  '.jpg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+});
+const IMAGE_CATEGORIES = new Set(IMAGE_STORAGE_CATEGORIES);
 const R2_CONFIGURATION_KEYS = [
   'accountId',
   'accessKeyId',
@@ -114,7 +127,50 @@ export function createImageStorage({
     }
   }
 
-  return { saveImageFile, removeImageFile };
+  function getLegacyImagePublicUrl(category, filename) {
+    if (
+      !s3Client ||
+      !IMAGE_CATEGORIES.has(category) ||
+      typeof filename !== 'string' ||
+      filename.length === 0 ||
+      filename.startsWith('.') ||
+      filename.includes('/') ||
+      filename.includes('\\') ||
+      !IMAGE_CONTENT_TYPES[path.extname(filename).toLowerCase()]
+    ) {
+      return null;
+    }
+
+    try {
+      return `${publicBaseUrl}/${encodeURIComponent(category)}/${encodeURIComponent(filename)}`;
+    } catch (error) {
+      if (error instanceof URIError) {
+        return null;
+      }
+      throw error;
+    }
+  }
+
+  function resolveLegacyImagePath(imagePath, category) {
+    if (typeof imagePath !== 'string') {
+      return imagePath ?? null;
+    }
+
+    const prefix = `/uploads/${category}/`;
+    if (!imagePath.startsWith(prefix)) {
+      return imagePath;
+    }
+
+    const filename = imagePath.slice(prefix.length);
+    return getLegacyImagePublicUrl(category, filename) || imagePath;
+  }
+
+  return {
+    saveImageFile,
+    removeImageFile,
+    getLegacyImagePublicUrl,
+    resolveLegacyImagePath,
+  };
 }
 
 export const imageStorage = createImageStorage();

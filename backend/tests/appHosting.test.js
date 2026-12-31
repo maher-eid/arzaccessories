@@ -1,16 +1,28 @@
+import fs from 'node:fs/promises';
+import os from 'node:os';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import request from 'supertest';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 const testConfig = vi.hoisted(() => ({
   backendRoot: process.cwd(),
+  uploadPath: null,
+  r2: {
+    accountId: 'account-id',
+    accessKeyId: 'access-key',
+    secretAccessKey: 'secret-key',
+    bucketName: 'arz-product-images',
+    endpoint: 'https://account-id.r2.cloudflarestorage.com',
+    publicUrl: 'https://images.example.com/',
+  },
 }));
 
 vi.mock('../src/config/env.js', () => ({
   env: {
     backendRoot: testConfig.backendRoot,
-    uploadPath: `${testConfig.backendRoot}/src/uploads`,
+    uploadPath: testConfig.uploadPath,
+    r2: testConfig.r2,
     COOKIE_SECRET: 'test-only-cookie-secret',
     CORS_ORIGINS: '',
     corsOrigins: [],
@@ -27,8 +39,21 @@ vi.mock('../src/config/env.js', () => ({
 let app;
 
 beforeAll(async () => {
+  testConfig.uploadPath = await fs.mkdtemp(path.join(os.tmpdir(), 'arz-app-hosting-'));
+  await fs.mkdir(path.join(testConfig.uploadPath, 'products'), { recursive: true });
+  await fs.writeFile(
+    path.join(testConfig.uploadPath, 'products', 'local.png'),
+    Buffer.from('local image bytes')
+  );
+
   const { createApp } = await import('../src/app.js');
   app = createApp();
+});
+
+afterAll(async () => {
+  if (testConfig.uploadPath) {
+    await fs.rm(testConfig.uploadPath, { recursive: true, force: true });
+  }
 });
 
 describe('single-origin frontend hosting', () => {
@@ -86,6 +111,29 @@ describe('single-origin frontend hosting', () => {
 
     expect(response.status).toBe(404);
     expect(response.headers['content-type']).toMatch(/application\/json/);
+    expect(response.body.error.code).toBe('ROUTE_NOT_FOUND');
+  });
+
+  it('continues serving local uploads before using the R2 fallback', async () => {
+    const response = await request(app).get('/uploads/products/local.png');
+
+    expect(response.status).toBe(200);
+    expect(response.body.toString()).toBe('local image bytes');
+  });
+
+  it('redirects a missing local image to the matching R2 object URL', async () => {
+    const response = await request(app).get('/uploads/products/legacy%20%231.png');
+
+    expect(response.status).toBe(302);
+    expect(response.headers.location).toBe(
+      'https://images.example.com/products/legacy%20%231.png'
+    );
+  });
+
+  it('does not redirect unsupported legacy upload paths', async () => {
+    const response = await request(app).get('/uploads/unknown/image.png');
+
+    expect(response.status).toBe(404);
     expect(response.body.error.code).toBe('ROUTE_NOT_FOUND');
   });
 });

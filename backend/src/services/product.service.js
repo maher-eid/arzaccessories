@@ -6,6 +6,7 @@ import { computeStockDisplay } from '../utils/stockDisplay.js';
 import { recordAuditLog } from '../utils/audit.js';
 import { getSettingsMap } from './settings.service.js';
 import { resolveOrCreateAttributeValueId } from './attribute.service.js';
+import { imageStorage } from './imageStorage.service.js';
 
 const SORT_SQL_MAP = {
   newest: 'p.created_at DESC, p.id DESC',
@@ -305,7 +306,7 @@ export async function hydrateProductsByIds(
     const formattedImage = {
       id: Number(img.id),
       variantId: img.variant_id ? Number(img.variant_id) : null,
-      imagePath: img.image_path,
+      imagePath: imageStorage.resolveLegacyImagePath(img.image_path, 'products'),
       altText: img.alt_text || null,
       sortOrder: Number(img.sort_order),
       isMain: Boolean(img.is_primary),

@@ -8,6 +8,7 @@ import { csrfProtection } from './middleware/csrf.js';
 import { requestLogger } from './middleware/requestLogger.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 import apiRoutes from './routes/index.js';
+import { imageStorage } from './services/imageStorage.service.js';
 
 const frontendDistPath = path.resolve(env.backendRoot, '..', 'frontend', 'dist');
 const frontendIndexPath = path.join(frontendDistPath, 'index.html');
@@ -44,6 +45,16 @@ export function createApp() {
 
   app.use('/api', apiLimiter, apiRoutes);
   app.use('/api', notFoundHandler);
+  app.get('/uploads/:category/:filename', (req, res, next) => {
+    const publicUrl = imageStorage.getLegacyImagePublicUrl(
+      req.params.category,
+      req.params.filename
+    );
+    if (!publicUrl) {
+      return next();
+    }
+    return res.redirect(302, publicUrl);
+  });
   app.use('/uploads', notFoundHandler);
 
   if (existsSync(frontendIndexPath)) {

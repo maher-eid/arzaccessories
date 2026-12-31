@@ -1,18 +1,18 @@
 import { execute, withTransaction } from '../config/database.js';
 import { AppError } from '../utils/AppError.js';
 import { recordAuditLog } from '../utils/audit.js';
+import { imageStorage } from './imageStorage.service.js';
 import {
   safeUnlinkBannerImage,
   validateAndSaveBannerImageFile,
 } from './image.service.js';
-
 function formatBanner(row) {
   return {
     id: Number(row.id),
     title: row.title,
     subtitle: row.subtitle,
-    imagePath: row.image_path,
-    mobileImagePath: row.mobile_image_path,
+    imagePath: imageStorage.resolveLegacyImagePath(row.image_path, 'banners'),
+    mobileImagePath: imageStorage.resolveLegacyImagePath(row.mobile_image_path, 'banners'),
     buttonText: row.button_text,
     buttonUrl: row.button_url,
     sortOrder: Number(row.sort_order),

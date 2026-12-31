@@ -1,6 +1,7 @@
 import { execute, withTransaction } from '../config/database.js';
 import { AppError } from '../utils/AppError.js';
 import { recordAuditLog } from '../utils/audit.js';
+import { imageStorage } from './imageStorage.service.js';
 
 function parseSettingValue(rawValue, valueType) {
   if (rawValue === null || rawValue === undefined) {
@@ -71,7 +72,15 @@ export async function getSettingsMap({ publicOnly = false, executor = null } = {
 }
 
 export async function getPublicSettings() {
-  return getSettingsMap({ publicOnly: true });
+  const settings = await getSettingsMap({ publicOnly: true });
+
+  for (const key of ['branding_logo_desktop_path', 'branding_logo_mobile_path']) {
+    if (Object.hasOwn(settings, key)) {
+      settings[key] = imageStorage.resolveLegacyImagePath(settings[key], 'branding');
+    }
+  }
+
+  return settings;
 }
 
 export async function getAllSettingsDetailed() {
