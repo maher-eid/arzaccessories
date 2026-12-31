@@ -3,7 +3,7 @@ import { z } from 'zod/v3';
 
 export const portSchema = z
   .string({
-    required_error: 'PORT is required in production and must be provided by the host',
+    required_error: 'PORT is required',
     invalid_type_error: 'PORT must be a decimal integer',
   })
   .trim()
@@ -14,6 +14,10 @@ export const portSchema = z
     (port) => Number.isSafeInteger(port) && port >= 1 && port <= 65535,
     'PORT must be an integer between 1 and 65535'
   );
+
+export function getPortSchema(nodeEnv) {
+  return portSchema.default(nodeEnv === 'production' ? '3000' : '5000');
+}
 
 const PRODUCTION_SECRET_KEYS = [
   'JWT_ACCESS_SECRET',

@@ -2,6 +2,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   getProductionEnvironmentErrors,
+  getPortSchema,
   getR2ConfigurationErrors,
   portSchema,
 } from '../src/config/envValidation.js';
@@ -27,14 +28,23 @@ function validProductionEnvironment() {
 }
 
 describe('production environment validation', () => {
-  it('requires a valid decimal PORT and preserves the local development default', () => {
+  it('uses the production default when PORT is absent and honors explicit ports', () => {
+    expect(getPortSchema('production').parse(undefined)).toBe(3000);
+    expect(getPortSchema('production').parse('43127')).toBe(43127);
+  });
+
+  it('preserves the development default and honors explicit ports', () => {
+    expect(getPortSchema('development').parse(undefined)).toBe(5000);
+    expect(getPortSchema('development').parse('43127')).toBe(43127);
+  });
+
+  it('rejects invalid explicitly configured ports', () => {
     expect(portSchema.safeParse(undefined).error.issues[0].message).toContain('PORT is required');
     expect(portSchema.safeParse('').error.issues[0].message).toBe('PORT must not be empty');
     expect(portSchema.parse('43127')).toBe(43127);
-    expect(portSchema.default('5000').parse(undefined)).toBe(5000);
 
     for (const value of ['abc', '0', '-1', '65536', '3.5']) {
-      const result = portSchema.safeParse(value);
+      const result = getPortSchema('production').safeParse(value);
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(result.error.issues[0].message).toMatch(/^PORT/);

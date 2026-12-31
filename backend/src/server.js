@@ -9,9 +9,8 @@ import {
 
 const app = createApp();
 
-const server = app.listen(env.PORT, env.HOST, async () => {
+const server = app.listen(env.PORT, async () => {
   logger.info('Arz Accessories API server started', {
-    host: env.HOST,
     port: env.PORT,
     env: env.NODE_ENV,
   });
