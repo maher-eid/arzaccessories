@@ -13,6 +13,8 @@ import { useLanguage } from '../hooks/useLanguage';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { useStoreConfig } from '../hooks/useStoreConfig';
 import { formatCurrency } from '../utils/formatters';
+import { API_ORIGIN } from '../utils/apiBase';
+import { resolveImageUrl } from '../utils/imageUrl';
 import {
   getProductColorSwatches,
   getVariantColor,
@@ -252,7 +254,7 @@ export function ProductDetailPage() {
                     aria-pressed={selectedImage === image.imagePath}
                     className={`h-16 w-16 shrink-0 overflow-hidden rounded-[var(--radius-control)] border transition sm:h-[82px] sm:w-[82px] ${selectedImage === image.imagePath ? 'border-navy ring-2 ring-navy/15' : 'border-border hover:border-navy/50'}`}
                   >
-                    <img src={image.imagePath} alt="" loading="lazy" className="h-full w-full bg-white object-contain p-1" />
+                    <img src={resolveImageUrl(image.imagePath, API_ORIGIN)} alt="" loading="lazy" className="h-full w-full bg-white object-contain p-1" />
                     <span className="sr-only">{t('products.imageNumber', { number: index + 1 })}</span>
                   </button>
                 ))}
@@ -260,7 +262,7 @@ export function ProductDetailPage() {
             )}
             <div className={`relative order-1 aspect-square overflow-hidden rounded-[var(--radius-panel)] border border-border bg-white sm:aspect-[4/5] ${images.length > 1 ? 'sm:order-2' : 'sm:col-span-2'}`}>
               {selectedImage ? (
-                <img src={selectedImage} alt={product.name} fetchPriority="high" className="h-full w-full object-contain p-1 sm:p-3" />
+                <img src={resolveImageUrl(selectedImage, API_ORIGIN)} alt={product.name} fetchPriority="high" className="h-full w-full object-contain p-1 sm:p-3" />
               ) : (
                 <div className="flex h-full flex-col items-center justify-center gap-3">
                   <span className="font-display text-8xl text-navy/20" aria-hidden="true">A</span>

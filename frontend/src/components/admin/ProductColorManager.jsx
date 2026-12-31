@@ -3,14 +3,7 @@ import { ArrowDown, ArrowUp, ImagePlus, Plus, Trash2, X } from 'lucide-react';
 import { Button } from './AdminUi';
 import { HEX_COLOR_PATTERN, normalizeHexColor } from '../../utils/productColors';
 import { API_ORIGIN } from '../../utils/apiBase';
-
-function resolveImageHref(path) {
-  if (!path) return '';
-  if (path.startsWith('http') || path.startsWith('blob:') || path.startsWith('data:')) {
-    return path;
-  }
-  return `${API_ORIGIN}${path}`;
-}
+import { resolveImageUrl } from '../../utils/imageUrl';
 
 export function createEmptyColorOption() {
   return {
@@ -65,7 +58,7 @@ function ColorOptionPreview({ option, onRemovePending, onDeleteExisting, disable
     return (
       <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
         <img
-          src={resolveImageHref(existingImage.imagePath)}
+          src={resolveImageUrl(existingImage.imagePath, API_ORIGIN)}
           alt={existingImage.altText || option.name || 'Color image'}
           className="h-full w-full object-cover"
         />

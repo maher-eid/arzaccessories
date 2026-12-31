@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, ImagePlus, Plus, Save, Trash2, Upload } from 'lucide-react';
 import { apiClient } from '../../services/apiClient';
 import { Button, Panel, StatusNotice, TextField } from './AdminUi';
+import { API_ORIGIN } from '../../utils/apiBase';
+import { resolveImageUrl } from '../../utils/imageUrl';
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const ACCEPTED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
@@ -44,7 +46,7 @@ function BannerCard({ banner, index, count, onSave, onDelete, onMove, saving }) 
     <article className="grid gap-4 rounded-xl border border-slate-200 p-4 md:grid-cols-[minmax(220px,.8fr)_1.2fr]">
       <div className="relative aspect-video overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
         {previewUrl || banner.imagePath ? (
-          <img src={previewUrl || banner.imagePath} alt={form.title || `Homepage banner ${index + 1}`} className="h-full w-full object-cover" />
+          <img src={resolveImageUrl(previewUrl || banner.imagePath, API_ORIGIN)} alt={form.title || `Homepage banner ${index + 1}`} className="h-full w-full object-cover" />
         ) : (
           <div className="grid h-full place-items-center text-slate-400"><ImagePlus size={28} /></div>
         )}
@@ -227,7 +229,7 @@ export function HomepageBannerSettings() {
                 </label>
                 <Button type="submit" disabled={saving}><Plus size={15} />Add banner</Button>
               </div>
-              {newPreviewUrl && <img src={newPreviewUrl} alt="New banner preview" className="aspect-video max-h-60 w-full rounded-lg border border-slate-200 object-cover" />}
+              {newPreviewUrl && <img src={resolveImageUrl(newPreviewUrl, API_ORIGIN)} alt="New banner preview" className="aspect-video max-h-60 w-full rounded-lg border border-slate-200 object-cover" />}
             </form>
           )}
         </div>

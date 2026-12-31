@@ -1,17 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ImagePlus, LoaderCircle, Trash2, Upload } from 'lucide-react';
 import { API_ORIGIN } from '../../utils/apiBase';
+import { resolveImageUrl } from '../../utils/imageUrl';
 
 const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
-
-function resolveImageHref(path) {
-  if (!path) return '';
-  if (path.startsWith('http') || path.startsWith('blob:') || path.startsWith('data:')) {
-    return path;
-  }
-  return `${API_ORIGIN}${path}`;
-}
 
 export function CategoryImageUploadField({
   existingImagePath = '',
@@ -35,7 +28,9 @@ export function CategoryImageUploadField({
   }, [pendingPreviewUrl]);
 
   const activePreview = pendingPreviewUrl
-    || (!markedForRemoval && existingImagePath ? resolveImageHref(existingImagePath) : '');
+    || (!markedForRemoval && existingImagePath
+      ? resolveImageUrl(existingImagePath, API_ORIGIN)
+      : '');
 
   function handleFileChange(event) {
     const file = event.target.files?.[0] || null;

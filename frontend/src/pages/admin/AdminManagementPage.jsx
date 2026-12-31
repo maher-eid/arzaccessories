@@ -23,13 +23,10 @@ import {
   normalizeHexColor,
 } from '../../utils/productColors';
 import { API_ORIGIN } from '../../utils/apiBase';
+import { resolveImageUrl } from '../../utils/imageUrl';
 
 const money = (value) => new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(Number(value || 0));
 const fieldClass = 'grid gap-4 sm:grid-cols-2';
-
-function imageHref(path) {
-  return path?.startsWith('http') ? path : `${API_ORIGIN}${path || ''}`;
-}
 
 function ProductImageRoleSelector({ images, onPrimary, onSecondary, onRemoveSecondary, onDelete, disabled = false }) {
   if (!images?.length) {
@@ -41,7 +38,7 @@ function ProductImageRoleSelector({ images, onPrimary, onSecondary, onRemoveSeco
       {images.map((image) => (
         <article key={image.id} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
           <div className="aspect-square bg-slate-100">
-            <img src={imageHref(image.imagePath)} alt={image.altText || ''} className="h-full w-full object-contain" />
+            <img src={resolveImageUrl(image.imagePath, API_ORIGIN)} alt={image.altText || ''} className="h-full w-full object-contain" />
           </div>
           <div className="space-y-2 p-3">
             <p className="truncate text-xs text-slate-500">{image.altText || `Image #${image.id}`}</p>
@@ -623,7 +620,7 @@ function MediaPage({ admin }) {
       />
     </Panel>}
     <Panel title={selectedProduct ? `Images · ${selectedProduct.name}` : 'Product images'}>
-      {!productId ? <EmptyState title="Choose a product" body="Select a catalog item to manage its images." /> : images.length === 0 ? <EmptyState title="No images yet" body="Upload one or more product images above." /> : <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{images.map((image) => { const linkedVariant = activeVariants.find((v) => Number(v.id) === Number(image.variantId)); return <article key={image.id} className="overflow-hidden rounded-xl border border-slate-200 bg-white"><div className="aspect-square bg-slate-100"><img src={imageHref(image.imagePath)} alt={image.altText || selectedProduct?.name || ''} className="h-full w-full object-cover" /></div><div className="flex items-center justify-between gap-2 p-3"><span className="truncate text-xs text-slate-500">{image.isMain ? 'Primary image' : linkedVariant ? `Color: ${linkedVariant.title || linkedVariant.sku}` : image.altText || 'Product image'}</span>{canManage && <div className="flex shrink-0 gap-1"><button title="Set as primary" onClick={() => setMain(image)} className="rounded-lg p-2 text-slate-500 hover:bg-emerald-50 hover:text-emerald-800"><Check size={14} /></button><button title="Delete image" onClick={() => removeImage(image)} className="rounded-lg p-2 text-slate-500 hover:bg-rose-50 hover:text-rose-700"><Trash2 size={14} /></button></div>}</div></article>; })}</div>}
+      {!productId ? <EmptyState title="Choose a product" body="Select a catalog item to manage its images." /> : images.length === 0 ? <EmptyState title="No images yet" body="Upload one or more product images above." /> : <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{images.map((image) => { const linkedVariant = activeVariants.find((v) => Number(v.id) === Number(image.variantId)); return <article key={image.id} className="overflow-hidden rounded-xl border border-slate-200 bg-white"><div className="aspect-square bg-slate-100">      <img src={resolveImageUrl(image.imagePath, API_ORIGIN)} alt={image.altText || selectedProduct?.name || ''} className="h-full w-full object-cover" /></div><div className="flex items-center justify-between gap-2 p-3"><span className="truncate text-xs text-slate-500">{image.isMain ? 'Primary image' : linkedVariant ? `Color: ${linkedVariant.title || linkedVariant.sku}` : image.altText || 'Product image'}</span>{canManage && <div className="flex shrink-0 gap-1"><button title="Set as primary" onClick={() => setMain(image)} className="rounded-lg p-2 text-slate-500 hover:bg-emerald-50 hover:text-emerald-800"><Check size={14} /></button><button title="Delete image" onClick={() => removeImage(image)} className="rounded-lg p-2 text-slate-500 hover:bg-rose-50 hover:text-rose-700"><Trash2 size={14} /></button></div>}</div></article>; })}</div>}
     </Panel>
   </>;
 }
@@ -851,8 +848,6 @@ function CatalogPage({ admin }) {
   const [imageUploading, setImageUploading] = useState(false);
   const [loading, setLoading] = useState(true);
   const action = useAction();
-  const categoryThumbUrl = (path) => (!path ? '' : path.startsWith('http') ? path : `${API_ORIGIN}${path}`);
-
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -1009,7 +1004,7 @@ function CatalogPage({ admin }) {
     </Panel>}
     <Panel title={tab === 'categories' ? 'All categories' : 'All collections'}>
       <DataTable loading={loading} rows={rows} columns={[
-        { key: 'name', label: 'Name', render: (row) => <div className="flex items-center gap-3">{tab === 'categories' && (row.imagePath ? <img src={categoryThumbUrl(row.imagePath)} alt={row.name} className="h-10 w-10 shrink-0 rounded-lg border border-slate-200 object-cover" /> : <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-dashed border-slate-200 bg-slate-50 text-[10px] font-semibold text-slate-400">—</span>)}<div><span className="font-semibold text-slate-900">{row.name}</span><span className="block text-xs text-slate-400">{row.slug}</span></div></div> },
+        { key: 'name', label: 'Name', render: (row) => <div className="flex items-center gap-3">{tab === 'categories' && (row.imagePath ? <img src={resolveImageUrl(row.imagePath, API_ORIGIN)} alt={row.name} className="h-10 w-10 shrink-0 rounded-lg border border-slate-200 object-cover" /> : <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-dashed border-slate-200 bg-slate-50 text-[10px] font-semibold text-slate-400">—</span>)}<div><span className="font-semibold text-slate-900">{row.name}</span><span className="block text-xs text-slate-400">{row.slug}</span></div></div> },
         { key: 'parentId', label: 'Type', render: (row) => tab === 'categories' ? (row.parentId ? 'Subcategory' : 'Category') : row.collectionType },
         { key: 'productCount', label: 'Products' },
         { key: 'isActive', label: 'Status', render: (row) => row.isActive ? 'Active' : 'Inactive' },

@@ -3,6 +3,8 @@ import { ArrowDown, ArrowUp, ImagePlus, LoaderCircle, Plus, Trash2, Upload } fro
 import { apiClient } from '../../services/apiClient';
 import { useStoreConfig } from '../../hooks/useStoreConfig';
 import { Button, Panel, StatusNotice, TextField } from './AdminUi';
+import { API_ORIGIN } from '../../utils/apiBase';
+import { resolveImageUrl } from '../../utils/imageUrl';
 
 const LOGO_KEYS = {
   desktop: 'branding_logo_desktop_path',
@@ -48,7 +50,7 @@ function LogoField({ variant, imagePath, onUpload, onRemove, saving }) {
       </div>
       <div className="grid min-h-28 place-items-center overflow-hidden rounded-lg border border-dashed border-slate-300 bg-slate-50 p-4">
         {preview ? (
-          <img src={preview} alt={`${variant} logo preview`} className="max-h-20 max-w-full object-contain" />
+          <img src={resolveImageUrl(preview, API_ORIGIN)} alt={`${variant} logo preview`} className="max-h-20 max-w-full object-contain" />
         ) : (
           <span className="flex items-center gap-2 text-xs text-slate-500"><ImagePlus size={16} />No logo uploaded</span>
         )}

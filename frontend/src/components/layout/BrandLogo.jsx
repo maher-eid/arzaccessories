@@ -1,3 +1,6 @@
+import { API_ORIGIN } from '../../utils/apiBase';
+import { resolveImageUrl } from '../../utils/imageUrl';
+
 export function BrandLogo({ storeConfig, className = '' }) {
   const desktopLogo = storeConfig.logoDesktop || storeConfig.logoMobile;
   const mobileLogo = storeConfig.logoMobile || desktopLogo;
@@ -6,9 +9,9 @@ export function BrandLogo({ storeConfig, className = '' }) {
 
   return (
     <picture className={`inline-flex shrink-0 items-center ${className}`}>
-      {mobileLogo && <source media="(max-width: 639px)" srcSet={mobileLogo} />}
+      {mobileLogo && <source media="(max-width: 639px)" srcSet={resolveImageUrl(mobileLogo, API_ORIGIN)} />}
       <img
-        src={desktopLogo}
+        src={resolveImageUrl(desktopLogo, API_ORIGIN)}
         alt={storeConfig.storeName}
         style={{
           maxWidth: `${storeConfig.logoWidth}px`,

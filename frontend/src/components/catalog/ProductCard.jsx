@@ -8,6 +8,8 @@ import { useLanguage } from '../../hooks/useLanguage';
 import { useStoreConfig } from '../../hooks/useStoreConfig';
 import { formatCurrency } from '../../utils/formatters';
 import { getProductColorSwatches } from '../../utils/productColors';
+import { API_ORIGIN } from '../../utils/apiBase';
+import { resolveImageUrl } from '../../utils/imageUrl';
 
 export function ProductCard({ product }) {
   const { t } = useTranslation();
@@ -75,7 +77,7 @@ export function ProductCard({ product }) {
         >
           {displayImage ? (
             <img
-              src={displayImage}
+              src={resolveImageUrl(displayImage, API_ORIGIN)}
               alt={activeSwatch ? `${product.name} — ${activeSwatch.name}` : product.name}
               loading="lazy"
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
@@ -89,7 +91,7 @@ export function ProductCard({ product }) {
           )}
           {secondaryImage && displayImage && (
             <img
-              src={secondaryImage}
+              src={resolveImageUrl(secondaryImage, API_ORIGIN)}
               alt=""
               aria-hidden="true"
               loading="lazy"

@@ -13,6 +13,8 @@ import { LanguageSwitcher } from '../common/LanguageSwitcher';
 import { AnnouncementTicker } from './AnnouncementTicker';
 import { BrandLogo } from './BrandLogo';
 import { useCart } from '../../hooks/useCart';
+import { API_ORIGIN } from '../../utils/apiBase';
+import { resolveImageUrl } from '../../utils/imageUrl';
 import { useStoreConfig } from '../../hooks/useStoreConfig';
 import { fetchCategories, fetchIphoneModels } from '../../services/catalogService';
 
@@ -62,7 +64,7 @@ function CategoryMenu({ categories, loading, error, onClose, t }) {
               <span className="flex min-w-0 items-center gap-3">
                 {category.imagePath && (
                   <img
-                    src={category.imagePath}
+                    src={resolveImageUrl(category.imagePath, API_ORIGIN)}
                     alt=""
                     loading="lazy"
                     className="h-9 w-9 shrink-0 rounded-[var(--radius-control)] border border-border object-cover"

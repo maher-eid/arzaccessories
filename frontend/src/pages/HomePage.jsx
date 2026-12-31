@@ -8,6 +8,8 @@ import { SectionHeading } from '../components/common/SectionHeading';
 import { fetchBanners, fetchCategories, fetchProductCollection } from '../services/catalogService';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { useLanguage } from '../hooks/useLanguage';
+import { API_ORIGIN } from '../utils/apiBase';
+import { resolveImageUrl } from '../utils/imageUrl';
 
 const EMPTY_SECTION = { products: [], loading: true, error: null };
 const COLLECTIONS = [
@@ -191,9 +193,9 @@ export function HomePage() {
           >
             {sliderBanners.length > 0 ? sliderBanners.map((banner, index) => (
               <picture key={banner.id} className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${index === activeBannerIndex ? 'opacity-100' : 'opacity-0'}`}>
-                {banner.mobileImagePath && <source media="(max-width: 640px)" srcSet={banner.mobileImagePath} />}
+                {banner.mobileImagePath && <source media="(max-width: 640px)" srcSet={resolveImageUrl(banner.mobileImagePath, API_ORIGIN)} />}
                 <img
-                  src={banner.imagePath}
+                  src={resolveImageUrl(banner.imagePath, API_ORIGIN)}
                   alt={index === activeBannerIndex ? banner.title || t('home.heroImageAlt') : ''}
                   fetchPriority={index === activeBannerIndex ? 'high' : 'auto'}
                   loading={index === activeBannerIndex ? 'eager' : 'lazy'}
@@ -202,7 +204,7 @@ export function HomePage() {
                 />
               </picture>
             )) : heroImage ? (
-              <img src={heroImage} alt={t('home.heroImageAlt')} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
+              <img src={resolveImageUrl(heroImage, API_ORIGIN)} alt={t('home.heroImageAlt')} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
             ) : (
               <div className="absolute inset-0 flex flex-col items-center justify-center">
                 <div className="absolute inset-5 rounded-[var(--radius-card)] border border-white/15" />
@@ -276,7 +278,7 @@ export function HomePage() {
               >
                 {category.imagePath && (
                   <>
-                    <img src={category.imagePath} alt={category.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105" />
+                    <img src={resolveImageUrl(category.imagePath, API_ORIGIN)} alt={category.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105" />
                     <span className="absolute inset-0 bg-gradient-to-t from-navy/85 via-navy/35 to-navy/15" />
                   </>
                 )}

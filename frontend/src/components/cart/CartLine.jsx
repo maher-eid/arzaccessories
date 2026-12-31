@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { formatCurrency } from '../../utils/formatters';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useStoreConfig } from '../../hooks/useStoreConfig';
+import { API_ORIGIN } from '../../utils/apiBase';
+import { resolveImageUrl } from '../../utils/imageUrl';
 
 export function CartLine({ item, line, loading, onQuantityChange, onRemove, readOnly = false }) {
   const { t } = useTranslation();
@@ -18,7 +20,7 @@ export function CartLine({ item, line, loading, onQuantityChange, onRemove, read
     <article className="flex gap-4 rounded-[var(--radius-card)] border border-border bg-surface p-4 shadow-xs">
       <div className="h-24 w-24 shrink-0 overflow-hidden rounded-[var(--radius-media)] bg-surface-muted">
         {item.imagePath ? (
-          <img src={item.imagePath} alt={item.productName} className="h-full w-full bg-white object-contain p-1" />
+          <img src={resolveImageUrl(item.imagePath, API_ORIGIN)} alt={item.productName} className="h-full w-full bg-white object-contain p-1" />
         ) : (
           <div className="h-full flex items-center justify-center text-xs text-ink-muted">
             {t('products.noImage')}
