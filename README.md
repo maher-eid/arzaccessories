@@ -113,22 +113,22 @@ Arz Accessories Web/
 
 ## Single-origin Node.js deployment
 
-The Express app can serve the Vite build and the API from the same origin. Configure the hosting app root as the repository root, use Node.js 20 or newer, and build the frontend before starting the backend:
+The Express app can serve the Vite build and the API from the same origin. Configure the hosting app root as the repository root and use Node.js 20 or newer. Set Hostinger's Build command to `npm run build` and its Start command to `npm start`:
 
 ```bash
-npm ci --prefix backend --omit=dev
-npm ci --prefix frontend --include=dev
-npm run build:frontend
+npm run build
 npm start
 ```
+
+The build command installs backend production dependencies, installs the frontend build dependencies, and builds the frontend into `frontend/dist`, the path served by Express. Since `frontend/dist` is ignored by Git, this build must complete before the backend starts.
 
 The frontend API base defaults to `/api`, and Express serves the built frontend routes as an SPA while keeping API and upload paths separate. Unsafe `/api/admin` requests require a signed CSRF cookie bound to the current admin auth cookie, a matching `X-CSRF-Token` header, and an allowed request origin.
 
 Vite embeds frontend environment values when `npm run build:frontend` runs; `.env.example` is a template and is not loaded automatically. Production builds always use the same-origin `/api` path, regardless of a stale `VITE_API_BASE_URL` build setting. During local development, `/api` and `/uploads` use the Vite proxy, targeting `http://localhost:5000` by default; `VITE_API_PROXY_TARGET` only changes that development proxy. `VITE_SITE_URL` is currently present in the frontend env example but is not consumed by the application.
 
-In Hostinger's Node.js application environment, set `NODE_ENV=production`, `HOST=0.0.0.0`, `COOKIE_SECURE=true`, and `CORS_ORIGINS` to the exact HTTPS storefront origin (include both apex and `www` only if both are served). Hostinger supplies `PORT` at runtime; do not set or hardcode it. The server listens on that value. Also provide production database credentials and unique production secrets. Do not store production credentials in the repository or a frontend environment file.
+In Hostinger's Node.js application environment, set `NODE_ENV=production`, `HOST=0.0.0.0`, `COOKIE_SECURE=true`, and `CORS_ORIGINS` to the exact HTTPS storefront origin (include both apex and `www` only if both are served). Passenger manages the socket and does not provide `PORT`; the server defaults to port `3000` when it is absent and accepts a valid explicitly configured port. Also provide production database credentials and unique production secrets. Do not store production credentials in the repository or a frontend environment file.
 
-The backend requires Hostinger's runtime `PORT` to be a valid port number, along with these manually configured production values: `NODE_ENV`, `HOST`, `COOKIE_SECURE`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `CORS_ORIGINS`, and four distinct secrets (`JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `COOKIE_SECRET`, and `CSRF_SECRET`). Production settings are not loaded from `backend/.env`; configure them in Hostinger's Node.js application environment. Each secret must be at least 32 bytes and contain at least 16 distinct characters. CORS origins must be exact HTTPS origins.
+The backend requires these manually configured production values: `NODE_ENV`, `HOST`, `COOKIE_SECURE`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `CORS_ORIGINS`, and four distinct secrets (`JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `COOKIE_SECRET`, and `CSRF_SECRET`). Production settings are not loaded from `backend/.env`; configure them in Hostinger's Node.js application environment. Each secret must be at least 32 bytes and contain at least 16 distinct characters. CORS origins must be exact HTTPS origins.
 
 When local filesystem image storage is used, configure `UPLOAD_DIR` to an absolute directory that you have confirmed exists or can be created and is writable by the application; do not assume an arbitrary persistent path exists. With all six R2 settings configured, `UPLOAD_DIR` is optional because new image uploads go to R2. The default remains `src/uploads` for local development. Existing `/uploads/...` records and files are not moved or deleted by changing this setting.
 

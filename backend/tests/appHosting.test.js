@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import request from 'supertest';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
@@ -30,16 +32,24 @@ beforeAll(async () => {
 });
 
 describe('single-origin frontend hosting', () => {
-  it('serves the generated frontend assets', async () => {
+  it('has the frontend build at the Express path and serves its assets', async () => {
+    const frontendDistPath = path.resolve(testConfig.backendRoot, '..', 'frontend', 'dist');
+    expect(existsSync(path.join(frontendDistPath, 'index.html'))).toBe(true);
+
     const page = await request(app).get('/');
     const scriptPath = page.text.match(/src="([^"]+\.js)"/)?.[1];
+    const stylesheetPath = page.text.match(/href="([^"]+\.css)"/)?.[1];
 
     expect(page.status).toBe(200);
     expect(scriptPath).toBeTruthy();
+    expect(stylesheetPath).toBeTruthy();
 
     const script = await request(app).get(scriptPath);
+    const stylesheet = await request(app).get(stylesheetPath);
     expect(script.status).toBe(200);
     expect(script.headers['content-type']).toMatch(/javascript/);
+    expect(stylesheet.status).toBe(200);
+    expect(stylesheet.headers['content-type']).toMatch(/css/);
   });
 
   it('serves the SPA entry point for client-side routes', async () => {
