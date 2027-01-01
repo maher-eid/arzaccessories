@@ -138,6 +138,7 @@
     "quickAddFor": "Add {{name}} to cart",
     "added": "Added",
     "addedToCart": "{{name}} was added to your cart.",
+    "addedSuccess": "Added successfully to your cart!",
     "relatedEyebrow": "You may also like",
     "relatedTitle": "Related products",
     "relatedLoadError": "Related products could not be loaded: {{error}}",
@@ -173,6 +174,7 @@
     "decreaseQuantityFor": "Decrease quantity of {{name}}",
     "increaseQuantityFor": "Increase quantity of {{name}}",
     "remove": "Remove",
+    "removeFor": "Remove {{name}} from your cart",
     "unavailable": "This product or selected option is no longer available. Remove it or choose another option.",
     "insufficientStock": "Only {{count}} available. Update the quantity to continue.",
     "validationError": "Current product availability could not be verified. Try again."
@@ -184,6 +186,7 @@
     "emptyBody": "Your cart is empty.",
     "resolveCartFirst": "Refresh the cart and resolve unavailable items before placing your order.",
     "invalidOrderResponse": "The order response did not include an order number. Contact support before retrying.",
+    "requestReference": "(HTTP {{status}}; reference: {{requestId}})",
     "deliveryDetails": "Delivery details",
     "stepLabel": "Delivery",
     "name": "Full name",

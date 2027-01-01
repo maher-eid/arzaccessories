@@ -7,12 +7,13 @@ let csrfToken = null;
 let csrfTokenRequest = null;
 
 export class ApiError extends Error {
-  constructor(message, { status = 500, code = 'API_ERROR', details = null } = {}) {
+  constructor(message, { status = 500, code = 'API_ERROR', details = null, requestId = null } = {}) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
     this.details = details;
+    this.requestId = requestId;
   }
 }
 
@@ -56,6 +57,7 @@ async function getCsrfToken(signal) {
           status: response.status,
           code: payload?.error?.code || 'HTTP_ERROR',
           details: payload?.error?.details || null,
+          requestId: payload?.error?.requestId || response.headers.get('x-request-id'),
         });
       }
 

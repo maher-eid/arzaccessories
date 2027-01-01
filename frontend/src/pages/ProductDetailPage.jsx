@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, ChevronRight, Minus, Plus, ShieldCheck, Store } from 'lucide-react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { ColorSwatches } from '../components/catalog/ColorSwatches';
@@ -25,11 +25,11 @@ export function ProductDetailPage() {
   const { slug } = useParams();
   const [searchParams] = useSearchParams();
   const initialVariantParam = searchParams.get('variant');
+  const initialModelParam = searchParams.get('model');
   const { t } = useTranslation();
   const { language, isRtl } = useLanguage();
   const { addItem } = useCart();
   const { storeConfig } = useStoreConfig();
-  const navigate = useNavigate();
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -69,7 +69,12 @@ export function ProductDetailPage() {
         } else {
           setSelectedImage(result.mainImage || result.images?.[0]?.imagePath || '');
         }
-        setSelectedModelId(String(result.compatibleIphoneModels?.[0]?.id || ''));
+        const paramModel = initialModelParam
+          ? (result.compatibleIphoneModels || []).find(
+              (model) => String(model.id) === String(initialModelParam)
+            )
+          : null;
+        setSelectedModelId(String(paramModel?.id || result.compatibleIphoneModels?.[0]?.id || ''));
       })
       .catch((err) => {
         if (!controller.signal.aborted) setError(err);
@@ -78,7 +83,7 @@ export function ProductDetailPage() {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [slug, language, initialVariantParam]);
+  }, [slug, language, initialVariantParam, initialModelParam]);
 
   const colorSwatches = useMemo(
     () => getProductColorSwatches(product, language),
@@ -194,7 +199,6 @@ export function ProductDetailPage() {
       allowBackorder: Boolean(product.allowBackorder),
       quantity,
     });
-    navigate('/cart');
   }
 
   if (loading) return <LoadingSpinner label={t('common.loading')} />;

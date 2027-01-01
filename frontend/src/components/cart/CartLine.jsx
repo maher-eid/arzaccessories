@@ -1,4 +1,6 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import { Trash2 } from 'lucide-react';
 import { formatCurrency } from '../../utils/formatters';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useStoreConfig } from '../../hooks/useStoreConfig';
@@ -9,6 +11,13 @@ export function CartLine({ item, line, loading, onQuantityChange, onRemove, read
   const { t } = useTranslation();
   const { language } = useLanguage();
   const { storeConfig } = useStoreConfig();
+  const productQuery = new URLSearchParams();
+  if (item.variantId) productQuery.set('variant', String(item.variantId));
+  if (item.iphoneModelId) productQuery.set('model', String(item.iphoneModelId));
+  const queryString = productQuery.toString();
+  const productUrl = item.slug
+    ? `/products/${encodeURIComponent(item.slug)}${queryString ? `?${queryString}` : ''}`
+    : null;
 
   const statusMessage = {
     unavailable: t('cart.unavailable'),
@@ -19,10 +28,20 @@ export function CartLine({ item, line, loading, onQuantityChange, onRemove, read
   return (
     <article className="flex gap-4 rounded-[var(--radius-card)] border border-border bg-surface p-4 shadow-xs">
       <div className="h-24 w-24 shrink-0 overflow-hidden rounded-[var(--radius-media)] bg-surface-muted">
-        {item.imagePath ? (
+        {productUrl ? (
+          <Link to={productUrl} aria-label={item.productName} className="block h-full w-full">
+            {item.imagePath ? (
+              <img src={resolveImageUrl(item.imagePath, API_ORIGIN)} alt={item.productName} className="h-full w-full bg-white object-contain p-1" />
+            ) : (
+              <div className="flex h-full items-center justify-center text-xs text-ink-muted">
+                {t('products.noImage')}
+              </div>
+            )}
+          </Link>
+        ) : item.imagePath ? (
           <img src={resolveImageUrl(item.imagePath, API_ORIGIN)} alt={item.productName} className="h-full w-full bg-white object-contain p-1" />
         ) : (
-          <div className="h-full flex items-center justify-center text-xs text-ink-muted">
+          <div className="flex h-full items-center justify-center text-xs text-ink-muted">
             {t('products.noImage')}
           </div>
         )}
@@ -30,7 +49,9 @@ export function CartLine({ item, line, loading, onQuantityChange, onRemove, read
       <div className="min-w-0 flex-1 space-y-2">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="font-medium text-ink">{item.productName}</h2>
+            <h2 className="font-medium text-ink">
+              {productUrl ? <Link to={productUrl} className="transition hover:text-navy">{item.productName}</Link> : item.productName}
+            </h2>
             {item.colorHex ? (
               <p className="inline-flex items-center gap-1.5 text-sm text-ink-muted">
                 <span
@@ -82,8 +103,10 @@ export function CartLine({ item, line, loading, onQuantityChange, onRemove, read
             <button
               type="button"
               onClick={() => onRemove(item.key)}
-              className="text-sm text-ink-muted underline hover:text-ink"
+              aria-label={t('cart.removeFor', { name: item.productName })}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-[var(--radius-control)] px-2 text-xs font-medium text-ink-muted transition hover:bg-surface-muted hover:text-clay"
             >
+              <Trash2 size={14} />
               {t('cart.remove')}
             </button>
           </div>

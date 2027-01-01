@@ -48,7 +48,7 @@ export function ProductCard({ product }) {
 
   function quickAdd() {
     if (needsSelection || !available) return;
-    addItem({
+    const addedToCart = addItem({
       key: `${product.id}::`,
       productId: product.id,
       slug: product.slug,
@@ -64,7 +64,7 @@ export function ProductCard({ product }) {
       allowBackorder: Boolean(product.allowBackorder),
       quantity: 1,
     });
-    setAdded(true);
+    if (addedToCart) setAdded(true);
   }
 
   return (

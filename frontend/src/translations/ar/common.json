@@ -146,6 +146,7 @@
     "quickAddFor": "أضف {{name}} إلى السلة",
     "added": "تمت الإضافة",
     "addedToCart": "تمت إضافة {{name}} إلى سلتك.",
+    "addedSuccess": "تمت الإضافة إلى سلتك بنجاح!",
     "relatedEyebrow": "قد يعجبك أيضاً",
     "relatedTitle": "منتجات ذات صلة",
     "relatedLoadError": "تعذّر تحميل المنتجات ذات الصلة: {{error}}",
@@ -181,6 +182,7 @@
     "decreaseQuantityFor": "تقليل كمية {{name}}",
     "increaseQuantityFor": "زيادة كمية {{name}}",
     "remove": "إزالة",
+    "removeFor": "إزالة {{name}} من سلتك",
     "unavailable": "المنتج أو الخيار المحدد لم يعد متاحاً. أزله أو اختر خياراً آخر.",
     "insufficientStock": "المتوفر {{count}} فقط. حدّث الكمية للمتابعة.",
     "validationError": "تعذّر التحقق من توفر المنتج حالياً. حاول مرة أخرى."
@@ -192,6 +194,7 @@
     "emptyBody": "سلة مشترياتك فارغة.",
     "resolveCartFirst": "حدّث السلة وعالج المنتجات غير المتاحة قبل تقديم الطلب.",
     "invalidOrderResponse": "لم يتضمن رد الطلب رقم الطلب. تواصل مع الدعم قبل إعادة المحاولة.",
+    "requestReference": "(HTTP {{status}}؛ رقم المرجع: {{requestId}})",
     "deliveryDetails": "تفاصيل التوصيل",
     "stepLabel": "التوصيل",
     "name": "الاسم الكامل",

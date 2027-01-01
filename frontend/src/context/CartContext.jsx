@@ -1,4 +1,4 @@
-import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { readStorage, writeStorage } from '../utils/storage';
 
 const CART_STORAGE_KEY = 'arz_cart_v2';
@@ -21,12 +21,26 @@ function sanitizeInitialCart() {
 
 export function CartProvider({ children }) {
   const [items, setItems] = useState(sanitizeInitialCart);
+  const [cartNotice, setCartNotice] = useState(false);
+  const lastAddTimers = useRef(new Map());
+  const cartNoticeTimer = useRef(null);
 
   useEffect(() => {
     writeStorage(CART_STORAGE_KEY, items);
   }, [items]);
 
+  useEffect(() => () => {
+    lastAddTimers.current.forEach((timer) => window.clearTimeout(timer));
+    if (cartNoticeTimer.current) window.clearTimeout(cartNoticeTimer.current);
+  }, []);
+
   const addItem = useCallback((newItem) => {
+    if (lastAddTimers.current.has(newItem.key)) return false;
+
+    lastAddTimers.current.set(
+      newItem.key,
+      window.setTimeout(() => lastAddTimers.current.delete(newItem.key), 600)
+    );
     setItems((prev) => {
       const existingIndex = prev.findIndex((item) => item.key === newItem.key);
       if (existingIndex === -1) {
@@ -42,6 +56,13 @@ export function CartProvider({ children }) {
           : item
       );
     });
+    setCartNotice(true);
+    if (cartNoticeTimer.current) window.clearTimeout(cartNoticeTimer.current);
+    cartNoticeTimer.current = window.setTimeout(() => {
+      setCartNotice(false);
+      cartNoticeTimer.current = null;
+    }, 5000);
+    return true;
   }, []);
 
   const updateItem = useCallback((key, updates) => {
@@ -91,13 +112,14 @@ export function CartProvider({ children }) {
       items,
       itemCount,
       subtotal,
+      cartNotice,
       addItem,
       updateItem,
       updateQuantity,
       removeItem,
       clearCart,
     }),
-    [items, itemCount, subtotal, addItem, updateItem, updateQuantity, removeItem, clearCart]
+    [items, itemCount, subtotal, cartNotice, addItem, updateItem, updateQuantity, removeItem, clearCart]
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

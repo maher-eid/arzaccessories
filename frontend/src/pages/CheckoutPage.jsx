@@ -105,7 +105,10 @@ export function CheckoutPage() {
         state: { confirmation },
       });
     } catch (error) {
-      setSubmitError(error.message);
+      const requestReference = error?.requestId
+        ? ` ${t('checkout.requestReference', { status: error.status, requestId: error.requestId })}`
+        : '';
+      setSubmitError(`${error.message}${requestReference}`);
       if (error?.code === 'INSUFFICIENT_STOCK' || error?.code === 'PRODUCT_UNAVAILABLE' || error?.code === 'VARIANT_UNAVAILABLE') {
         refresh();
       }
