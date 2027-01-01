@@ -12,6 +12,11 @@ export function OrderConfirmationPage() {
   const { state } = useLocation();
   const confirmation = state?.confirmation;
   const safeOrderNumber = decodeURIComponent(orderNumber || '');
+  const orderTotal = Number(confirmation?.total);
+  const deliveryFee = Number(confirmation?.shippingFee);
+  const displayedTotal = Number.isFinite(orderTotal)
+    ? orderTotal - (Number.isFinite(deliveryFee) ? deliveryFee : 0)
+    : confirmation?.total;
 
   useDocumentMeta({ title: t('confirmation.title'), description: t('confirmation.subtitle') });
 
@@ -56,12 +61,12 @@ export function OrderConfirmationPage() {
             </ul>
             <div className="space-y-3 border-b border-border py-5 text-sm">
               {confirmation.subtotal != null && <div className="flex justify-between gap-3"><span className="text-ink-muted">{t('cart.estimatedSubtotal')}</span><span>{formatCurrency(confirmation.subtotal, confirmation.currency, language)}</span></div>}
-              {confirmation.deliveryFeeStatus === 'pending' && <p className="rounded-[var(--radius-control)] border border-border bg-surface p-3 text-sm font-bold leading-6 text-ink">{t('checkout.shippingCalculatedNote')}</p>}
               <div className="flex justify-between gap-3 border-t border-border pt-3 font-semibold">
                 <span>{t('confirmation.currentTotal')}</span>
-                <span data-testid="order-total">{formatCurrency(confirmation.total, confirmation.currency, language)}</span>
+                <span data-testid="order-total">{formatCurrency(displayedTotal, confirmation.currency, language)}</span>
               </div>
             </div>
+            <p className="mt-4 rounded-[var(--radius-control)] border border-border bg-canvas p-3 text-sm font-bold leading-6 text-ink">{t('checkout.shippingCalculatedNote')}</p>
             <p className="mt-4 text-xs text-ink-muted">{t('confirmation.paymentMethod')}: {confirmation.paymentMethodLabel}</p>
           </div>
         ) : (
