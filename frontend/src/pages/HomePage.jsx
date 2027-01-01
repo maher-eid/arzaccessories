@@ -269,12 +269,12 @@ export function HomePage() {
         ) : rootCategories.length === 0 ? (
           <p className="border-y border-border py-6 text-sm text-ink-muted">{t('shop.noCategories')}</p>
         ) : (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
             {featuredCategories.map((category, index) => (
               <Link
                 key={category.id}
                 to={`/shop?category=${encodeURIComponent(category.slug)}`}
-                className="group relative flex min-w-0 aspect-[4/3] flex-col justify-between overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface p-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-navy/40 hover:shadow-card sm:p-5"
+                className="group relative flex min-w-0 aspect-[16/10] flex-col justify-between overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-navy/40 hover:shadow-card sm:p-5"
               >
                 {category.imagePath && (
                   <>
@@ -282,10 +282,10 @@ export function HomePage() {
                     <span className="absolute inset-0 bg-gradient-to-t from-navy/85 via-navy/35 to-navy/15" />
                   </>
                 )}
-                <span className={`relative text-[9px] font-semibold uppercase tracking-[.18em] ${category.imagePath ? 'text-white/80' : 'text-bronze'}`}>{String(index + 1).padStart(2, '0')}</span>
+                <span className={`relative text-[11px] font-semibold uppercase tracking-[.18em] ${category.imagePath ? 'text-white/80' : 'text-bronze'}`}>{String(index + 1).padStart(2, '0')}</span>
                 <span className="relative">
-                  <span className={`block font-display text-xl font-medium leading-tight sm:text-2xl ${category.imagePath ? 'text-white' : 'text-ink'}`}>{category.name}</span>
-                  <span className={`mt-2 flex items-center justify-between gap-2 text-[9px] uppercase tracking-[.13em] ${category.imagePath ? 'text-white/85' : 'text-ink-muted'}`}>
+                  <span className={`block font-display text-2xl font-medium leading-tight sm:text-2xl ${category.imagePath ? 'text-white' : 'text-ink'}`}>{category.name}</span>
+                  <span className={`mt-2 flex items-center justify-between gap-2 text-[11px] uppercase tracking-[.13em] ${category.imagePath ? 'text-white/85' : 'text-ink-muted'}`}>
                     {t('shop.categoryProductCount', { count: category.productCount })}
                     <ArrowUpRight size={15} className={`transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 ${category.imagePath ? 'text-white/80' : 'text-navy'}`} />
                   </span>

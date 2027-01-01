@@ -141,17 +141,17 @@ export function ProductCard({ product }) {
           </button>
         )}
         {product.category?.name && (
-          <p className="mb-1.5 truncate text-[9px] font-medium uppercase tracking-[.16em] text-ink-muted">
+          <p className="mb-1.5 truncate text-[10px] font-medium uppercase tracking-[.16em] text-ink-muted">
             {product.category.name}
           </p>
         )}
         <Link to={productUrl} className="block">
-          <h2 className="line-clamp-2 min-h-[2.7em] font-display text-lg font-medium leading-tight text-ink transition-colors group-hover:text-navy sm:text-xl">
+          <h2 className="line-clamp-2 min-h-[2.7em] font-display text-xl font-medium leading-tight text-ink transition-colors group-hover:text-navy sm:text-2xl">
             {product.name}
           </h2>
         </Link>
         <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-          <p className={`text-xs font-semibold tracking-[.04em] sm:text-sm ${hasDiscount ? 'text-clay' : 'text-ink'}`}>
+          <p className={`text-sm font-semibold tracking-[.04em] sm:text-base ${hasDiscount ? 'text-clay' : 'text-ink'}`}>
             {formatCurrency(displayPrice, storeConfig.currency, language)}
           </p>
           {hasDiscount && (

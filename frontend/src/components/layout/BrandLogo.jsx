@@ -14,8 +14,8 @@ export function BrandLogo({ storeConfig, className = '' }) {
         src={resolveImageUrl(desktopLogo, API_ORIGIN)}
         alt={storeConfig.storeName}
         style={{
-          maxWidth: `${storeConfig.logoWidth}px`,
-          maxHeight: `${storeConfig.logoHeight}px`,
+          maxWidth: `${Math.min(storeConfig.logoWidth * 1.15, 240)}px`,
+          maxHeight: `${storeConfig.logoHeight * 1.15}px`,
         }}
         className="h-auto w-auto object-contain"
       />

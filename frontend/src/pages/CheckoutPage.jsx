@@ -25,10 +25,8 @@ export function CheckoutPage() {
   const idempotencyKey = useRef('');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
-  const [deliveryLocation, setDeliveryLocation] = useState({ shippingCity: '', shippingArea: '' });
   const [shippingAreas, setShippingAreas] = useState([]);
   const [shippingAreasError, setShippingAreasError] = useState('');
-  const [shippingQuote, setShippingQuote] = useState({ fee: null, loading: false, error: '' });
 
   useDocumentMeta({ title: t('checkout.title'), description: t('checkout.subtitle') });
   if (!idempotencyKey.current) idempotencyKey.current = createIdempotencyKey();
@@ -48,35 +46,6 @@ export function CheckoutPage() {
       });
     return () => controller.abort();
   }, []);
-
-  useEffect(() => {
-    if (deliveryLocation.shippingCity.trim().length < 2) {
-      setShippingQuote({ fee: null, loading: false, error: '' });
-      return undefined;
-    }
-    setShippingQuote((current) => ({ ...current, loading: true, error: '' }));
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => {
-      apiClient.post('/shipping/quote', {
-        ...deliveryLocation,
-        subtotal,
-      }, { signal: controller.signal })
-        .then((response) => setShippingQuote({
-          fee: Number(response.data.quote.shippingFee),
-          loading: false,
-          error: '',
-        }))
-        .catch((error) => {
-          if (!controller.signal.aborted) {
-            setShippingQuote({ fee: null, loading: false, error: error.message });
-          }
-        });
-    }, 250);
-    return () => {
-      window.clearTimeout(timer);
-      controller.abort();
-    };
-  }, [deliveryLocation, subtotal]);
 
   async function submitOrder(event) {
     event.preventDefault();
@@ -179,8 +148,9 @@ export function CheckoutPage() {
             </label>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block space-y-2 text-[10px] font-semibold uppercase tracking-[.12em]">
-                <span>{t('checkout.phone')}</span>
-                <input name="customerPhone" type="tel" autoComplete="tel" minLength="7" maxLength="40" required className="store-field normal-case tracking-normal" />
+                <span>{t('checkout.whatsappPhone')}</span>
+                <input name="customerPhone" type="tel" autoComplete="tel" minLength="7" maxLength="40" required aria-describedby="checkout-whatsapp-hint" className="store-field normal-case tracking-normal" />
+                <span id="checkout-whatsapp-hint" className="block text-xs font-normal normal-case leading-relaxed tracking-normal text-ink-muted">{t('checkout.whatsappPhoneHint')}</span>
               </label>
               <label className="block space-y-2 text-[10px] font-semibold uppercase tracking-[.12em]">
                 <span>{t('checkout.email')}</span>
@@ -190,11 +160,11 @@ export function CheckoutPage() {
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block space-y-2 text-[10px] font-semibold uppercase tracking-[.12em]">
                 <span>{t('checkout.city')}</span>
-                <input name="shippingCity" autoComplete="address-level2" minLength="2" maxLength="120" required value={deliveryLocation.shippingCity} onChange={(event) => setDeliveryLocation((current) => ({ ...current, shippingCity: event.target.value }))} className="store-field normal-case tracking-normal" />
+                <input name="shippingCity" autoComplete="address-level2" minLength="2" maxLength="120" required className="store-field normal-case tracking-normal" />
               </label>
               <label className="block space-y-2 text-[10px] font-semibold uppercase tracking-[.12em]">
                 <span>{t('checkout.area')}</span>
-                <input name="shippingArea" list="shipping-area-options" autoComplete="address-level3" maxLength="160" value={deliveryLocation.shippingArea} onChange={(event) => setDeliveryLocation((current) => ({ ...current, shippingArea: event.target.value }))} className="store-field normal-case tracking-normal" />
+                <input name="shippingArea" list="shipping-area-options" autoComplete="address-level3" maxLength="160" className="store-field normal-case tracking-normal" />
                 <datalist id="shipping-area-options">
                   {shippingAreas.map((area) => <option key={area.id} value={area.areaName}>{area.cityName}</option>)}
                 </datalist>
@@ -213,7 +183,7 @@ export function CheckoutPage() {
               <p className="mt-1 text-xs text-ink-muted">{t('checkout.paymentNote')}</p>
             </div>
             {submitError && <p className="rounded-[var(--radius-control)] border border-clay/30 bg-clay/5 p-3 text-sm text-clay" role="alert">{submitError}</p>}
-            <button type="submit" disabled={loading || blocked || submitting || shippingQuote.loading || shippingQuote.fee === null || Boolean(shippingQuote.error)} className="store-button-primary w-full disabled:cursor-not-allowed disabled:opacity-50">
+            <button type="submit" disabled={loading || blocked || submitting} className="store-button-primary w-full disabled:cursor-not-allowed disabled:opacity-50">
               {submitting ? t('checkout.placingOrder') : t('checkout.placeOrder')}<ArrowRight size={15} />
             </button>
             <p className="flex items-start gap-2 text-xs leading-relaxed text-ink-muted"><ShieldCheck size={14} className="mt-0.5 shrink-0 text-bronze" />{t('cart.serverValidation')}</p>
@@ -232,23 +202,10 @@ export function CheckoutPage() {
           </div>
           <div className="mt-3 flex justify-between text-sm">
             <span className="text-ink-muted">{t('checkout.shippingFee')}</span>
-            <span className="font-semibold">
-              {shippingQuote.loading
-                ? t('checkout.calculatingShipping')
-                : shippingQuote.fee === null
-                  ? t('checkout.enterCityForShipping')
-                  : formatCurrency(shippingQuote.fee, storeConfig.currency, language)}
-            </span>
+            <span className="font-semibold">{t('checkout.shippingFeeConfirmedLater')}</span>
           </div>
-          {shippingQuote.error && <p className="mt-2 text-xs text-clay" role="alert">{shippingQuote.error}</p>}
           {shippingAreasError && <p className="mt-2 text-xs text-clay" role="alert">{shippingAreasError}</p>}
-          {shippingQuote.fee !== null && (
-            <div className="mt-3 flex justify-between border-t border-border pt-3 text-sm font-semibold">
-              <span>{t('checkout.estimatedTotal')}</span>
-              <span>{formatCurrency(subtotal + shippingQuote.fee, storeConfig.currency, language)}</span>
-            </div>
-          )}
-          <p className="mt-3 text-[10px] leading-5 text-ink-muted">{t('checkout.shippingCalculatedNote')}</p>
+          <p className="mt-3 text-xs leading-5 text-ink-muted">{t('checkout.shippingCalculatedNote')}</p>
         </aside>
       </div>
     </section>

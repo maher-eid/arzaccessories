@@ -224,7 +224,7 @@ export function Navbar() {
     <header className="sticky top-0 z-50 border-b border-border/80 bg-canvas/95 backdrop-blur-md">
       <AnnouncementTicker />
 
-      <div className="store-container flex min-h-[76px] items-center justify-between gap-4 py-3">
+      <div className="store-container flex min-h-[72px] items-center justify-between gap-4 py-2">
         <Link to="/" onClick={closeMenus} aria-label={`${storeConfig.storeName} — ${t('brand.tagline')}`} className="group flex min-w-0 items-center gap-2 sm:gap-3">
           {storeConfig.logoDesktop || storeConfig.logoMobile ? (
             <BrandLogo storeConfig={storeConfig} className="max-w-[42vw] sm:max-w-[240px]" />
@@ -234,10 +234,10 @@ export function Navbar() {
                 A
               </span>
               <span className="min-w-0">
-                <span className="block truncate font-display text-[18px] font-semibold leading-none tracking-[.02em] text-ink sm:text-2xl">
+                <span className="block truncate font-display text-xl font-semibold leading-none tracking-[.02em] text-ink sm:text-[26px]">
                   {storeConfig.storeName}
                 </span>
-                <span className="mt-1 block truncate text-[7px] font-semibold uppercase tracking-[.15em] text-bronze sm:text-[9px] sm:tracking-[.23em]">
+                <span className="mt-1 block truncate text-[8px] font-semibold uppercase tracking-[.15em] text-bronze sm:text-[10px] sm:tracking-[.23em]">
                   {t('brand.tagline')}
                 </span>
               </span>
@@ -335,7 +335,7 @@ export function Navbar() {
       </div>
 
       {mobileOpen && (
-        <nav className="max-h-[calc(100dvh-76px)] overflow-y-auto border-t border-border bg-canvas px-5 pb-6 pt-3 md:hidden" aria-label={t('nav.mainNavigation')}>
+        <nav className="max-h-[calc(100dvh-72px)] overflow-y-auto border-t border-border bg-canvas px-5 pb-6 pt-3 md:hidden" aria-label={t('nav.mainNavigation')}>
           <div className="mb-3">
             <SearchForm value={query} onChange={(event) => setQuery(event.target.value)} onSubmit={submitSearch} mobile t={t} />
           </div>

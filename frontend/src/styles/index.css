@@ -201,7 +201,7 @@
   }
 
   .store-product-grid {
-    @apply grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4;
+    @apply grid grid-cols-2 lg:grid-cols-3;
     column-gap: var(--space-grid-x);
     row-gap: var(--space-grid-y);
   }
@@ -212,7 +212,7 @@
     row-gap: var(--space-grid-y);
 
     @media (min-width: 48rem) {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 
@@ -274,7 +274,7 @@
     :root {
       --space-section: 3.5rem;
       --space-grid-x: 1.25rem;
-      --space-grid-y: 2.5rem;
+      --space-grid-y: 1.75rem;
     }
   }
 
