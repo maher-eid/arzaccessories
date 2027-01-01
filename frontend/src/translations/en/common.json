@@ -201,8 +201,6 @@
     "cashOnDelivery": "Cash on delivery",
     "paymentNote": "Pay when your order is delivered.",
     "shippingCalculatedNote": "Delivery fees vary depending on your city. Our team will contact you to confirm the delivery fee. Please make sure your WhatsApp number is correct so we can reach you.",
-    "shippingFee": "Delivery fee",
-    "shippingFeeConfirmedLater": "Confirmed by our team",
     "placingOrder": "Placing order…",
     "placeOrder": "Place order",
     "editCart": "Edit cart"
@@ -212,8 +210,10 @@
     "title": "Thank you for your order",
     "subtitle": "Your order was created successfully. Keep the order number for reference.",
     "orderNumber": "Order number",
-    "serverTotal": "Confirmed total",
+    "currentTotal": "Current total",
     "shipping": "Delivery",
+    "shippingPending": "Pending confirmation",
+    "shippingPendingNote": "Our team will contact you to confirm the delivery fee. The current total does not include it.",
     "paymentMethod": "Payment method",
     "reloadNote": "Order details are shown only after checkout and are not stored in this browser. Your order number is available above.",
     "continueShopping": "Continue shopping"
